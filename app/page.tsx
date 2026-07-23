@@ -24,7 +24,6 @@ const workouts = [
   {
     day: "Monday", title: "Lower Body Strength", time: "55–70 min",
     guideImage: "/instructions/monday-flow.png",
-    detailCards: ["/instructions/seated-leg-curl-guide.png"],
     warmup: "3–5 min easy bike or walk, then bodyweight squats, glute bridges and 1–3 light leg-press warm-up sets.",
     exercises: [
       ["Leg Press","3 × 10–12","Lightest setting · RPE 6–7","90 sec","3–1–2","Back and pelvis supported; heels down; knees track over toes.","/workouts/leg-press-start-finish.png"],
@@ -50,7 +49,6 @@ const workouts = [
   {
     day: "Wednesday", title: "Full Body Strength", time: "55–70 min",
     guideImage: "/instructions/wednesday-flow.png",
-    detailCards: ["/instructions/wall-slide-guide.png","/instructions/light-cable-row-guide.png","/instructions/matrix-chest-press-guide.png","/instructions/prone-leg-curl-guide.png"],
     warmup: "3–5 min easy cardio, hip and shoulder mobility, then 1–3 progressive warm-up sets for the first movement.",
     warmupSteps: [
       ["Treadmill Walk","5 min","Easy pace · RPE 3–4"],
@@ -265,11 +263,6 @@ export default function Home() {
                     </article>
                   )}
                 </div>
-                {"detailCards" in workout && workout.detailCards && <div className="detail-card-grid">
-                  {workout.detailCards.map((card, cardIndex) =>
-                    <img src={card} alt={`${workout.day} detailed exercise instruction ${cardIndex + 1}`} key={card}/>
-                  )}
-                </div>}
                 <div className="flow-visual cooldown-visual">
                   <div className="flow-label"><span>STEP 3</span><strong>Visual cool-down instructions</strong></div>
                   <div className="flow-crop cooldown"><img src={workout.guideImage} alt={`${workout.day} cool-down exercise instructions`}/></div>
