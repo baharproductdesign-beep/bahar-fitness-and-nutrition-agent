@@ -51,6 +51,7 @@ const workouts = [
   {
     day: "Wednesday", title: "Full Body Strength", time: "55–70 min",
     guideImage: "/instructions/wednesday-flow.png",
+    movementGuideImage: "/instructions/wednesday-movement-guide.png",
     warmup: "3–5 min easy cardio, hip and shoulder mobility, then 1–3 progressive warm-up sets for the first movement.",
     warmupSteps: [
       ["Treadmill Walk","5 min","Easy pace · RPE 3–4"],
@@ -74,6 +75,7 @@ const workouts = [
   {
     day: "Thursday", title: "Pelvic Floor, Deep Core & Mobility", time: "25–40 min",
     guideImage: "/instructions/thursday-flow.png",
+    movementGuideImage: "/instructions/thursday-movement-guide.png",
     techniqueImage: "/instructions/posterior-pelvic-tilt-technique.png",
     techniqueTitle: "Posterior pelvic tilt",
     techniqueText: "Exhale gently, let the ribs soften down, then make a small pelvic tuck so the lower back softly meets the mat. Use light abdominal and glute effort, keep breathing, and fully relax between reps.",
@@ -92,6 +94,7 @@ const workouts = [
   {
     day: "Friday", title: "Upper Body Strength", time: "55–70 min",
     guideImage: "/instructions/friday-flow.png",
+    movementGuideImage: "/instructions/friday-movement-guide.png",
     warmup: "3–5 min easy cardio, shoulder circles and light cable rows, then progressive warm-up sets for the first pull.",
     exercises: [
       ["Chest-supported row","3 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Chest supported; shoulders away from ears."],
@@ -107,6 +110,7 @@ const workouts = [
   {
     day: "Saturday", title: "Optional Recovery", time: "20–45 min",
     guideImage: "/instructions/saturday-flow.png",
+    movementGuideImage: "/instructions/saturday-movement-guide.png",
     warmup: "Start easier than you think you need and check energy, soreness and joint comfort.",
     exercises: [
       ["Easy walk, bike or gentle yoga","20–45 min","Conversational pace, RPE 3–5","As needed","Easy","Finish feeling better than you started."],
@@ -117,6 +121,7 @@ const workouts = [
   {
     day: "Sunday", title: "Recovery & Weekly Review", time: "10–30 min",
     guideImage: "/instructions/sunday-flow.png",
+    movementGuideImage: "/instructions/sunday-movement-guide.png",
     warmup: "No formal warm-up required. Choose easy movement only if it supports recovery.",
     exercises: [
       ["Easy movement","As desired","RPE 2–4","As needed","Easy","No compensatory workout and no need to make up missed sessions."],
@@ -283,6 +288,14 @@ export default function Home() {
                     </article>
                   )}
                 </div>
+                {"movementGuideImage" in workout && workout.movementGuideImage && <article className="movement-guide">
+                  <div className="flow-label"><span>STEP 2</span><strong>Main workout · visual demonstrations</strong></div>
+                  <div className="movement-guide-image">
+                    <img src={workout.movementGuideImage} alt={`${workout.day} main workout movement demonstrations`}/>
+                    <span>GREEN ARROWS SHOW THE MOVEMENT</span>
+                  </div>
+                  <p>Match the numbered exercise list above to the panels from left to right. Set your posture first, move slowly in the arrow direction, and return with control.</p>
+                </article>}
                 {"techniqueImage" in workout && workout.techniqueImage && <article className="technique-guide">
                   <div className="technique-guide-image">
                     <img src={workout.techniqueImage} alt={`${workout.techniqueTitle} visual instructions`}/>
