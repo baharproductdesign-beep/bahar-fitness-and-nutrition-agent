@@ -1,0 +1,163 @@
+const meals = {
+  yogurt: { name: "Greek Yogurt Berry-Oat Bowl", image: "/meals/yogurt_berry_oat_bowl.png", cal: 350, p: 30, c: 48, f: 8, fiber: 9, serving: "1 cup Greek yogurt, 1/3 cup dry oats, 1 cup berries/kiwi, 1 tsp chia, 2 tsp walnuts", method: "Layer yogurt, oats and fruit. Finish with chia and walnuts.", store: "Prep fruit 2 days ahead; assemble before eating." },
+  omelet: { name: "Vegetable Omelet, Toast & Berries", image: "/meals/omelet_toast_berries.png", cal: 360, p: 29, c: 36, f: 11, fiber: 7, serving: "1 egg + 3/4 cup egg whites, 1 cup vegetables, 1 slice whole-grain toast, 1 cup strawberries", method: "Saute vegetables, add egg mixture and fold. Serve with toast and berries.", store: "Best fresh; chop vegetables up to 3 days ahead." },
+  oats: { name: "Overnight Oats with Greek Yogurt", image: "/meals/yogurt_berry_oat_bowl.png", cal: 370, p: 29, c: 52, f: 8, fiber: 10, serving: "1/2 cup dry oats, 3/4 cup Greek yogurt, 1/2 banana, 1/2 cup berries, 1 tsp chia", method: "Stir oats, yogurt and chia; chill overnight. Add fruit in the morning.", store: "Refrigerate sealed up to 3 days." },
+  chicken: { name: "Mediterranean Chicken Quinoa Bowl", image: "/meals/chicken_quinoa_bowl.png", cal: 430, p: 36, c: 48, f: 11, fiber: 10, serving: "4 oz cooked chicken, 3/4 cup cooked quinoa, 1.5 cups vegetables, 1/4 avocado, 2 Tbsp yogurt sauce", method: "Layer quinoa, vegetables and chicken; add avocado and sauce.", store: "Refrigerate base 3-4 days; keep sauce separate." },
+  wrap: { name: "Turkey Avocado Crunch Wrap", image: "/meals/chicken_quinoa_bowl.png", cal: 420, p: 34, c: 42, f: 14, fiber: 8, serving: "1 whole-wheat tortilla, 4 oz cooked turkey, 1/4 avocado, 1 cup vegetables, 2 Tbsp yogurt sauce", method: "Layer, roll tightly and toast seam-side down.", store: "Store filling 3 days; assemble within 12 hours." },
+  shrimp: { name: "Shrimp Quinoa Lime Bowl", image: "/meals/shrimp_quinoa_bowl.png", cal: 445, p: 36, c: 48, f: 13, fiber: 9, serving: "5 oz cooked shrimp, 3/4 cup cooked quinoa, 1.5 cups vegetables, 1/4 avocado, 2 Tbsp lime-yogurt sauce", method: "Warm shrimp and quinoa; add vegetables, avocado and sauce.", store: "Refrigerate cooked shrimp up to 3 days." },
+  salmon: { name: "Baked Salmon, Broccoli & Sweet Potato", image: "/meals/salmon_broccoli_sweet_potato.png", cal: 520, p: 35, c: 44, f: 22, fiber: 10, serving: "5 oz cooked salmon, 2 cups broccoli, 8 oz cooked sweet potato, 1 tsp olive oil", method: "Roast vegetables at 425 F; add salmon for the final 12-15 minutes.", store: "Refrigerate up to 3 days; reheat gently." },
+  beef: { name: "Lean Beef Vegetable Rice Stir-Fry", image: "/meals/beef_vegetable_rice.png", cal: 490, p: 37, c: 52, f: 15, fiber: 9, serving: "4 oz cooked lean beef, 3/4 cup cooked brown rice, 2 cups vegetables, 1 tsp oil", method: "Sear beef, stir-fry vegetables and serve over rice.", store: "Refrigerate 3-4 days or freeze up to 2 months." },
+  turkey: { name: "Turkey Meatballs, Rice & Roasted Vegetables", image: "/meals/turkey_meatballs_vegetables.png", cal: 455, p: 38, c: 50, f: 13, fiber: 9, serving: "5 meatballs from 5 oz raw turkey, 2/3 cup cooked rice, 2 cups vegetables, 1/3 cup tomato sauce", method: "Bake meatballs at 400 F to 165 F; serve with vegetables, rice and sauce.", store: "Refrigerate 3-4 days; freeze meatballs up to 2 months." },
+};
+
+const days = [
+  { day:"Thursday", date:"Jul 23", training:"Deep Core & Mobility", total:"1,650 cal · 131P · 195C · 46F · 39 fiber", foods:["Greek Yogurt Berry-Oat Bowl","Shrimp Quinoa Lime Bowl","Turkey Meatballs","Apple & Almonds","Vegetables + Yogurt Dip"] },
+  { day:"Friday", date:"Jul 24", training:"Upper Body Strength", total:"1,700 cal · 133P · 166C · 56F · 35 fiber", foods:["Vegetable Omelet","Mediterranean Chicken Bowl","Baked Salmon Dinner","Cottage Cheese + Kiwi","Berry Yogurt Cup"] },
+  { day:"Saturday", date:"Jul 25", training:"Optional Recovery", total:"1,620 cal · 130P · 184C · 45F · 36 fiber", foods:["Overnight Oats","Turkey Avocado Wrap","Beef Stir-Fry","Berry Yogurt Cup","Vegetables + Light Dip"] },
+  { day:"Sunday", date:"Jul 26", training:"Recovery & Review", total:"1,650 cal · 131P · 195C · 46F · 39 fiber", foods:["Greek Yogurt Berry-Oat Bowl","Shrimp Quinoa Lime Bowl","Turkey Meatballs","Apple & Almonds","Vegetables + Yogurt Dip"] },
+  { day:"Monday", date:"Jul 27", training:"Lower Body Strength", total:"1,700 cal · 133P · 166C · 56F · 35 fiber", foods:["Vegetable Omelet","Mediterranean Chicken Bowl","Baked Salmon Dinner","Cottage Cheese + Kiwi","Berry Yogurt Cup"] },
+  { day:"Tuesday", date:"Jul 28", training:"Wrist Rehab & Mobility", total:"1,625 cal · 129P · 189C · 47F · 38 fiber", foods:["Greek Yogurt Berry-Oat Bowl","Turkey Avocado Wrap","Turkey Meatballs","Apple & Almonds","Vegetables + Yogurt Dip"] },
+  { day:"Wednesday", date:"Jul 29", training:"Full Body Strength", total:"1,680 cal · 135P · 190C · 46F · 37 fiber", foods:["Overnight Oats","Mediterranean Chicken Bowl","Beef Stir-Fry","Cottage Cheese + Kiwi","Berry Yogurt Cup"] },
+];
+
+const groceries = [
+  ["Protein","Chicken breast","1.5 lb raw","Costco","Check stock"],
+  ["Protein","Salmon fillets","12-14 oz raw","Costco / regular","Buy"],
+  ["Protein","Shrimp","12 oz frozen","Trader Joe's","Buy"],
+  ["Protein","93% lean ground turkey","1.5 lb raw","Costco / regular","Buy"],
+  ["Protein","93% lean beef","12 oz raw","Regular store","Buy"],
+  ["Dairy","Plain Greek yogurt","2 × 32 oz tubs","Costco","Check stock"],
+  ["Dairy","Low-fat cottage cheese","24 oz","Regular / TJ's","Buy"],
+  ["Dairy","Eggs + egg whites","6 eggs + 16 oz whites","Costco / regular","Check stock"],
+  ["Produce","Broccoli","2.5 lb","Costco","Buy"],
+  ["Produce","Spinach","10 oz","Costco / TJ's","Buy"],
+  ["Produce","Bell peppers","8 medium","Costco","Buy"],
+  ["Produce","Cucumber","5 medium","Costco / regular","Check stock"],
+  ["Produce","Tomatoes","8 medium","Costco / regular","Check stock"],
+  ["Fruit","Mixed berries","6 cups","Costco","Buy"],
+  ["Fruit","Kiwi","6","Costco / regular","Check stock"],
+  ["Fruit","Apples + bananas","4 apples + 2 bananas","Regular store","Buy"],
+  ["Carbs","Quinoa","2 cups dry","Costco","Check stock"],
+  ["Carbs","Brown rice","2 cups dry","Costco","Buy"],
+  ["Carbs","Rolled oats","3 cups dry","Costco","Buy"],
+  ["Carbs","Sweet potatoes","2.5 lb","Costco / regular","Buy"],
+  ["Fats","Avocados","4 medium","Costco / regular","Buy"],
+  ["Fats","Walnuts + almonds","4 oz each","Costco","Buy"],
+];
+
+const prep = [
+  ["0-10","Preheat + grains","Heat oven to 425 F. Start quinoa and brown rice."],
+  ["10-25","Season + shape","Season chicken, salmon and beef. Shape turkey meatballs."],
+  ["15-45","Roast + bake","Roast vegetables and sweet potatoes. Cook poultry to 165 F."],
+  ["35-55","Cold prep","Chop cold produce and mix yogurt sauces."],
+  ["50-70","Quick-cook","Stir-fry beef. Cook shrimp until opaque and 145 F."],
+  ["70-90","Cool + portion","Label 3-4 day servings and freeze later-week portions."],
+];
+
+function Macro({value,label}:{value:string,label:string}) {
+  return <div className="macro"><strong>{value}</strong><span>{label}</span></div>
+}
+
+export default function Home() {
+  return (
+    <main>
+      <nav className="topbar">
+        <a className="brand" href="#top"><span>BF</span>Bahar Fitness & Nutrition Agent</a>
+        <div className="navlinks">
+          <a href="#log">Log</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
+        </div>
+      </nav>
+
+      <section className="hero" id="top">
+        <div className="hero-image"><img src="/meals/meal_prep_scene.png" alt="Prepared chicken, grains and vegetables in glass containers" /></div>
+        <div className="hero-copy">
+          <p className="eyebrow">JULY 23-29, 2026</p>
+          <h1>Your fitness.<br/>Your nutrition.<br/><em>One place.</em></h1>
+          <p>A responsive home for your meal plan, recipes, groceries, preparation, food log and exercise history.</p>
+          <a className="button" href="#log">Log today <span>↓</span></a>
+        </div>
+      </section>
+
+      <section className="dashboard section">
+        <div className="section-heading">
+          <div><p className="eyebrow">YOUR STARTING RANGE</p><h2>Fuel the work. Support the recovery.</h2></div>
+          <p>Maintenance-oriented estimates, not strict limits. Adjust from hunger, energy, training and multi-week trends.</p>
+        </div>
+        <div className="macro-grid">
+          <Macro value="1,600-1,700" label="calories"/><Macro value="130-140 g" label="protein"/><Macro value="165-190 g" label="carbs"/><Macro value="45-55 g" label="healthy fats"/><Macro value="30-40 g" label="fiber"/>
+        </div>
+        <div className="approach-grid">
+          <article><span>STRENGTH DAYS</span><h3>Carbs near training</h3><p>Use the higher end of the range and keep a complete protein at every meal.</p></article>
+          <article><span>RECOVERY DAYS</span><h3>Protein stays steady</h3><p>Use slightly smaller starch portions while preserving produce, fats and hydration.</p></article>
+          <article><span>DAILY BASICS</span><h3>2.5-3 L water</h3><p>Creatine 3-5 g daily if already tolerated. Whey is optional, not required.</p></article>
+        </div>
+      </section>
+
+      <Tracker />
+
+      <section className="week section" id="week">
+        <div className="section-heading"><div><p className="eyebrow">SEVEN-DAY PLAN</p><h2>Your week at a glance</h2></div><p>Three meals and two snacks daily. Check each item as you go.</p></div>
+        <div className="days-grid">{days.map((d,i)=>
+          <article className="day-card" key={d.day}>
+            <div className="day-top"><div><span>DAY {i+1}</span><h3>{d.day}</h3></div><strong>{d.date}</strong></div>
+            <p className="training">{d.training}</p><p className="day-total">{d.total}</p>
+            <ul>{d.foods.map(food=><li key={food}><label><input type="checkbox"/><span>{food}</span></label></li>)}</ul>
+          </article>
+        )}</div>
+      </section>
+
+      <section className="recipes section" id="recipes">
+        <div className="section-heading"><div><p className="eyebrow">RECIPE LIBRARY</p><h2>Practical, repeatable meals</h2></div><p>All protein and grain amounts clearly identify cooked or dry/raw measurements.</p></div>
+        <div className="recipe-grid">{Object.values(meals).map(m=>
+          <article className="recipe-card" key={m.name}>
+            <img src={m.image} alt={m.name}/>
+            <div className="recipe-body">
+              <div className="recipe-title"><h3>{m.name}</h3><span>{m.cal} cal</span></div>
+              <div className="chips"><b>{m.p}P</b><b>{m.c}C</b><b>{m.f}F</b><b>{m.fiber} fiber</b></div>
+              <p><strong>Serving</strong> {m.serving}</p>
+              <details><summary>Prep and storage</summary><p><strong>Method</strong> {m.method}</p><p><strong>Store</strong> {m.store}</p></details>
+            </div>
+          </article>
+        )}</div>
+      </section>
+
+      <section className="grocery section" id="grocery">
+        <div className="section-heading"><div><p className="eyebrow">SHOPPING LIST</p><h2>One efficient grocery haul</h2></div><p>Primary quantities serve Bahar only. Check commonly stocked foods before buying.</p></div>
+        <div className="grocery-list">{groceries.map(([cat,item,qty,store,status])=>
+          <label className="grocery-row" key={item}><input type="checkbox"/><span className="cat">{cat}</span><strong>{item}</strong><span>{qty}</span><small>{store} · {status}</small></label>
+        )}</div>
+        <div className="cost"><strong>Estimated mixed-store range</strong><span>$120-$170</span><p>Broad July 2026 planning range before pantry staples; package size, region and sales vary.</p></div>
+      </section>
+
+      <section className="prep section" id="prep">
+        <div className="prep-hero"><img src="/meals/meal_prep_scene.png" alt="Weekly meal preparation containers"/><div><p className="eyebrow">60-90 MINUTES</p><h2>Prep once.<br/>Make the week easier.</h2></div></div>
+        <div className="timeline">{prep.map(([time,title,text])=><article key={time}><b>{time}</b><div><h3>{title}</h3><p>{text}</p></div></article>)}</div>
+        <div className="safety-grid">
+          <article><h3>Cool</h3><p>Use shallow containers and refrigerate within 2 hours.</p></article>
+          <article><h3>Store</h3><p>Keep 3-4 day portions refrigerated; freeze later-week portions.</p></article>
+          <article><h3>Reheat</h3><p>Reheat leftovers to 165 F. Add sauces and avocado afterward.</p></article>
+        </div>
+      </section>
+
+      <section className="learn section">
+        <div className="section-heading"><div><p className="eyebrow">QUICK COACHING</p><h2>Flexible, not fragile</h2></div></div>
+        <div className="learn-grid">
+          <article><span>01</span><h3>Protein</h3><p>Supports muscle repair and preservation. Spread it across the day.</p></article>
+          <article><span>02</span><h3>Fiber</h3><p>Supports fullness and digestion. Increase gradually and pair with fluids.</p></article>
+          <article><span>03</span><h3>Creatine</h3><p>3-5 g daily is a common dose for healthy adults. Timing is flexible.</p></article>
+          <article><span>04</span><h3>One larger meal?</h3><p>Return to normal at the next meal. No punishment or compensation.</p></article>
+        </div>
+      </section>
+
+      <section className="review section">
+        <div><p className="eyebrow">WEEKLY REVIEW</p><h2>Keep what worked.<br/>Change one thing.</h2><p>Celebrate preparation, recovery choices and honest logging.</p></div>
+        <form className="review-form">
+          {["Meals I enjoyed","Hunger and energy","Training performance","Digestion and recovery","Grocery waste","One change next week"].map(x=><label key={x}>{x}<textarea rows={2} placeholder="Write a quick note…"/></label>)}
+        </form>
+      </section>
+
+      <footer><div className="brand"><span>BF</span>Bahar Fitness & Nutrition Agent</div><p>Consistency builds the structure. Nourishment builds the strength.</p><a href="#top">Back to top ↑</a></footer>
+    </main>
+  );
+}
+import Tracker from "./Tracker";
