@@ -213,10 +213,20 @@ export default function Home() {
                   <small><b>0–2</b> continue if stable · <b>3–4</b> reduce load or range · <b>5+</b> or sharp/radiating pain: stop</small>
                   <a href="#readiness">Log readiness ↓</a>
                 </div>
+                <div className="form-check-card">
+                  <div><span>POSTURE CHECK</span><strong>Set your position before adding load</strong></div>
+                  <ul>
+                    <li>Head and neck neutral</li>
+                    <li>Ribs stacked over pelvis</li>
+                    <li>Feet, knees and wrists aligned</li>
+                    <li>Smooth, pain-free range</li>
+                  </ul>
+                  <p>Use a mirror or a short side-view video when safe. If posture changes, reduce the load or range—do not force the rep.</p>
+                </div>
                 <div className="session-note"><span>WARM-UP</span><p>{workout.warmup}</p></div>
                 <div className="flow-visual">
                   <div className="flow-label"><span>STEP 1</span><strong>Visual warm-up instructions</strong></div>
-                  <div className="flow-crop warmup"><img src={workout.guideImage} alt={`${workout.day} warm-up exercise instructions`}/></div>
+                  <div className="flow-crop warmup"><img src={workout.guideImage} alt={`${workout.day} warm-up exercise instructions`}/><span className="sequence-arrow">FOLLOW LEFT <b>→</b> RIGHT</span></div>
                 </div>
                 {workout.warmupSteps && <div className="warmup-block">
                   <div className="warmup-title"><span>STEP 1</span><strong>Warm-up · 12–15 min</strong></div>
@@ -239,6 +249,7 @@ export default function Home() {
                       <div className="instruction-image">
                         <img src={image} alt={`${name} start and finish positions`}/>
                         <span>START</span><span>FINISH</span>
+                        <b className="movement-arrow" aria-hidden="true">→</b>
                       </div>
                       <div className="visual-exercise-body">
                         <p className="exercise-kicker">EXERCISE {exerciseIndex + 1}</p>
@@ -250,7 +261,8 @@ export default function Home() {
                           <div><strong>{tempo}</strong><span>TEMPO</span></div>
                         </div>
                         <p className="coach-cue"><b>Coach&apos;s cue:</b> {cue}</p>
-                        <details className="setup-guide"><summary>Setup & safety instructions</summary><p>Adjust the machine to fit your body, complete one easy rehearsal set, and use a pain-free range. Exhale through the effort and keep the final reps smooth.</p></details>
+                        <p className="posture-cue"><b>Form check:</b> neutral neck · ribs stacked · joints aligned · controlled return</p>
+                        <details className="setup-guide"><summary>Setup & safety instructions</summary><p>Adjust the machine to fit your body, complete one easy rehearsal set, and use a pain-free range. Exhale through the effort and keep the final reps smooth. Reduce the load if your posture changes.</p></details>
                         <a className="exercise-log-button" href="#log">+ Log this exercise</a>
                       </div>
                     </article> :
@@ -265,7 +277,7 @@ export default function Home() {
                 </div>
                 <div className="flow-visual cooldown-visual">
                   <div className="flow-label"><span>STEP 3</span><strong>Visual cool-down instructions</strong></div>
-                  <div className="flow-crop cooldown"><img src={workout.guideImage} alt={`${workout.day} cool-down exercise instructions`}/></div>
+                  <div className="flow-crop cooldown"><img src={workout.guideImage} alt={`${workout.day} cool-down exercise instructions`}/><span className="sequence-arrow">FOLLOW LEFT <b>→</b> RIGHT</span></div>
                 </div>
                 <div className="session-note cooldown"><span>COOL-DOWN</span><p>{workout.cooldown}</p></div>
                 <a className="workout-log-link" href="#log">Log this workout ↓</a>
