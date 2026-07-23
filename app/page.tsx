@@ -248,7 +248,9 @@ export default function Home() {
                     dayIndex === 0 ? <article className="visual-exercise-card" key={name}>
                       <div className="instruction-image">
                         <img src={image} alt={`${name} start and finish positions`}/>
-                        <span>START</span><span>FINISH</span>
+                        <span className="start-label">START</span><span className="finish-label">FINISH</span>
+                        <i className="posture-pointer start-posture">POSTURE ✓ <b>↘</b></i>
+                        <i className="posture-pointer finish-posture"><b>↙</b> POSTURE ✓</i>
                         <b className="movement-arrow" aria-hidden="true">→</b>
                       </div>
                       <div className="visual-exercise-body">
