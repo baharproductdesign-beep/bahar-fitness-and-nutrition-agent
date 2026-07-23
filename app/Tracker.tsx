@@ -4,21 +4,25 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type FoodEntry = { id: string; date: string; meal: string; food: string; calories: number; protein: number };
 type ExerciseEntry = { id: string; date: string; exercise: string; sets: number; reps: number; weight: number; rpe: number; notes: string };
+type ReadinessEntry = { id: string; date: string; sleep: number; stress: number; energy: number; soreness: number; pain: number; hydration: string; notes: string };
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function Tracker() {
   const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
+  const [readiness, setReadiness] = useState<ReadinessEntry[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setFoods(JSON.parse(localStorage.getItem("bahar-food-log") || "[]"));
     setExercises(JSON.parse(localStorage.getItem("bahar-exercise-log") || "[]"));
+    setReadiness(JSON.parse(localStorage.getItem("bahar-readiness-log") || "[]"));
     setReady(true);
   }, []);
   useEffect(() => { if (ready) localStorage.setItem("bahar-food-log", JSON.stringify(foods)); }, [foods, ready]);
   useEffect(() => { if (ready) localStorage.setItem("bahar-exercise-log", JSON.stringify(exercises)); }, [exercises, ready]);
+  useEffect(() => { if (ready) localStorage.setItem("bahar-readiness-log", JSON.stringify(readiness)); }, [readiness, ready]);
 
   const totals = useMemo(() => foods.filter(x => x.date === today()).reduce((a, x) => ({
     calories: a.calories + x.calories, protein: a.protein + x.protein,
@@ -38,6 +42,13 @@ export default function Tracker() {
     event.currentTarget.reset();
   }
 
+  function addReadiness(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setReadiness(current => [{ id: crypto.randomUUID(), date: String(data.get("date")), sleep: Number(data.get("sleep")), stress: Number(data.get("stress")), energy: Number(data.get("energy")), soreness: Number(data.get("soreness")), pain: Number(data.get("pain")), hydration: String(data.get("hydration")), notes: String(data.get("notes")) }, ...current]);
+    event.currentTarget.reset();
+  }
+
   return (
     <section className="tracker section" id="log">
       <div className="section-heading">
@@ -50,6 +61,26 @@ export default function Tracker() {
         <div><span>Exercises logged</span><strong>{exercises.filter(x => x.date === today()).length}</strong><small>today</small></div>
       </div>
       <div className="logger-grid">
+        <article className="logger-card readiness-logger" id="readiness">
+          <div className="logger-title"><span>✓</span><div><p className="eyebrow">BEFORE TRAINING</p><h3>Log readiness</h3></div></div>
+          <form onSubmit={addReadiness} className="log-form readiness-form">
+            <label>Date<input name="date" type="date" defaultValue={today()} required /></label>
+            <label>Sleep (hours)<input name="sleep" type="number" min="0" max="24" step="0.5" placeholder="7" required /></label>
+            <label>Stress (0–10)<input name="stress" type="number" min="0" max="10" placeholder="4" required /></label>
+            <label>Energy (0–10)<input name="energy" type="number" min="0" max="10" placeholder="7" required /></label>
+            <label>Soreness (0–10)<input name="soreness" type="number" min="0" max="10" placeholder="2" required /></label>
+            <label>Highest pain (0–10)<input name="pain" type="number" min="0" max="10" placeholder="0" required /></label>
+            <label>Hydration<select name="hydration"><option>Good</option><option>Okay</option><option>Low</option></select></label>
+            <label className="wide">Pain area, illness, or notes<input name="notes" placeholder="Neck 0/10, wrist 1/10, no red flags" /></label>
+            <button>Save readiness</button>
+          </form>
+          <p className="readiness-rule"><b>0–2:</b> continue if stable · <b>3–4:</b> reduce load, range or exercise · <b>5+ or sharp/radiating/worsening:</b> stop</p>
+          <div className="entries">
+            {readiness.length === 0 ? <p className="empty">Your readiness checks will appear here.</p> : readiness.slice(0, 6).map(x =>
+              <div className="entry" key={x.id}><div><strong>{x.date} readiness</strong><small>Sleep {x.sleep}h · Stress {x.stress}/10 · Energy {x.energy}/10 · Soreness {x.soreness}/10 · Pain {x.pain}/10 · Hydration {x.hydration}{x.notes ? ` · ${x.notes}` : ""}</small></div><button aria-label={`Delete readiness for ${x.date}`} onClick={() => setReadiness(v => v.filter(i => i.id !== x.id))}>×</button></div>
+            )}
+          </div>
+        </article>
         <article className="logger-card">
           <div className="logger-title"><span>01</span><div><p className="eyebrow">NUTRITION</p><h3>Add food</h3></div></div>
           <form onSubmit={addFood} className="log-form">

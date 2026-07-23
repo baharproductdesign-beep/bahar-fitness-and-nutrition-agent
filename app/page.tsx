@@ -23,6 +23,8 @@ const days = [
 const workouts = [
   {
     day: "Monday", title: "Lower Body Strength", time: "55–70 min",
+    guideImage: "/instructions/monday-flow.png",
+    detailCards: ["/instructions/seated-leg-curl-guide.png"],
     warmup: "3–5 min easy bike or walk, then bodyweight squats, glute bridges and 1–3 light leg-press warm-up sets.",
     exercises: [
       ["Leg Press","3 × 10–12","Lightest setting · RPE 6–7","90 sec","3–1–2","Back and pelvis supported; heels down; knees track over toes.","/workouts/leg-press-start-finish.png"],
@@ -34,6 +36,7 @@ const workouts = [
   },
   {
     day: "Tuesday", title: "Wrist Rehab, Grip & Mobility", time: "25–40 min",
+    guideImage: "/instructions/tuesday-flow.png",
     warmup: "One or two easy rounds of wrist circles and tendon glides. Keep symptoms stable at 0–2/10.",
     exercises: [
       ["Isometric wrist extension","3 × 20–30 sec/side","Very light resistance","45 sec","Steady hold","Support the forearm; keep wrist near neutral."],
@@ -46,7 +49,18 @@ const workouts = [
   },
   {
     day: "Wednesday", title: "Full Body Strength", time: "55–70 min",
+    guideImage: "/instructions/wednesday-flow.png",
+    detailCards: ["/instructions/wall-slide-guide.png","/instructions/light-cable-row-guide.png","/instructions/matrix-chest-press-guide.png","/instructions/prone-leg-curl-guide.png"],
     warmup: "3–5 min easy cardio, hip and shoulder mobility, then 1–3 progressive warm-up sets for the first movement.",
+    warmupSteps: [
+      ["Treadmill Walk","5 min","Easy pace · RPE 3–4"],
+      ["Cat–Cow","6 slow reps","Move gently through a comfortable range"],
+      ["Open Book","6 reps / side","Follow the hand with your eyes"],
+      ["Wall Slides","8 reps","Keep ribs stacked and neck relaxed"],
+      ["Light Cable Row","1 × 12","Use a very light weight"],
+      ["Box Squat","1 × 8","Bodyweight · controlled depth"],
+    ],
+    warmupCheck: "Upper back and neck should be 0–2/10 or better. If 3–4/10, reduce load or range. If 5+/10, sharp, radiating or worsening, stop.",
     exercises: [
       ["Hack squat or goblet squat to box","3 × 8–10","Empty sled or 5–15 lb trial","2 min","3–1–1–0","Use pain-free depth; keep heels down and knees tracking."],
       ["Chest-supported row","3 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Keep chest supported, wrists neutral and neck long."],
@@ -59,6 +73,7 @@ const workouts = [
   },
   {
     day: "Thursday", title: "Pelvic Floor, Deep Core & Mobility", time: "25–40 min",
+    guideImage: "/instructions/thursday-flow.png",
     warmup: "Begin with relaxed 360° breathing. Do not hold your breath or force maximal contractions.",
     exercises: [
       ["360° diaphragmatic breathing","2 × 5 breaths","Bodyweight","30 sec","Slow","Expand ribs and abdomen, then exhale without bearing down."],
@@ -72,6 +87,7 @@ const workouts = [
   },
   {
     day: "Friday", title: "Upper Body Strength", time: "55–70 min",
+    guideImage: "/instructions/friday-flow.png",
     warmup: "3–5 min easy cardio, shoulder circles and light cable rows, then progressive warm-up sets for the first pull.",
     exercises: [
       ["Chest-supported row","3 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Chest supported; shoulders away from ears."],
@@ -86,6 +102,7 @@ const workouts = [
   },
   {
     day: "Saturday", title: "Optional Recovery", time: "20–45 min",
+    guideImage: "/instructions/saturday-flow.png",
     warmup: "Start easier than you think you need and check energy, soreness and joint comfort.",
     exercises: [
       ["Easy walk, bike or gentle yoga","20–45 min","Conversational pace, RPE 3–5","As needed","Easy","Finish feeling better than you started."],
@@ -95,6 +112,7 @@ const workouts = [
   },
   {
     day: "Sunday", title: "Recovery & Weekly Review", time: "10–30 min",
+    guideImage: "/instructions/sunday-flow.png",
     warmup: "No formal warm-up required. Choose easy movement only if it supports recovery.",
     exercises: [
       ["Easy movement","As desired","RPE 2–4","As needed","Easy","No compensatory workout and no need to make up missed sessions."],
@@ -191,11 +209,30 @@ export default function Home() {
                 <b>{workout.time}</b>
               </summary>
               <div className="workout-content">
-                <div className="session-note"><span>WARM-UP</span><p>{workout.warmup}</p></div>
-                {dayIndex === 0 && <div className="readiness-card">
+                <div className="readiness-card">
                   <div><span>BEFORE YOU START</span><strong>Quick readiness check</strong></div>
                   <p>Sleep · energy · soreness · joint or neck pain · hydration</p>
                   <small><b>0–2</b> continue if stable · <b>3–4</b> reduce load or range · <b>5+</b> or sharp/radiating pain: stop</small>
+                  <a href="#readiness">Log readiness ↓</a>
+                </div>
+                <div className="session-note"><span>WARM-UP</span><p>{workout.warmup}</p></div>
+                <div className="flow-visual">
+                  <div className="flow-label"><span>STEP 1</span><strong>Visual warm-up instructions</strong></div>
+                  <div className="flow-crop warmup"><img src={workout.guideImage} alt={`${workout.day} warm-up exercise instructions`}/></div>
+                </div>
+                {workout.warmupSteps && <div className="warmup-block">
+                  <div className="warmup-title"><span>STEP 1</span><strong>Warm-up · 12–15 min</strong></div>
+                  <div className="warmup-grid">
+                    {workout.warmupSteps.map(([name,dose,cue], warmupIndex) =>
+                      <article key={name}>
+                        <span>{warmupIndex + 1}</span>
+                        <h3>{name}</h3>
+                        <strong>{dose}</strong>
+                        <p>{cue}</p>
+                      </article>
+                    )}
+                  </div>
+                  <p className="warmup-check"><b>✓ After warm-up:</b> {workout.warmupCheck}</p>
                 </div>}
                 <div className={dayIndex === 0 ? "visual-exercise-grid" : "exercise-table"}>
                   {dayIndex !== 0 && <div className="exercise-head"><span>Exercise</span><span>Work</span><span>Start / effort</span><span>Rest</span><span>Tempo</span></div>}
@@ -227,6 +264,15 @@ export default function Home() {
                       <strong data-label="Tempo">{tempo}</strong>
                     </article>
                   )}
+                </div>
+                {"detailCards" in workout && workout.detailCards && <div className="detail-card-grid">
+                  {workout.detailCards.map((card, cardIndex) =>
+                    <img src={card} alt={`${workout.day} detailed exercise instruction ${cardIndex + 1}`} key={card}/>
+                  )}
+                </div>}
+                <div className="flow-visual cooldown-visual">
+                  <div className="flow-label"><span>STEP 3</span><strong>Visual cool-down instructions</strong></div>
+                  <div className="flow-crop cooldown"><img src={workout.guideImage} alt={`${workout.day} cool-down exercise instructions`}/></div>
                 </div>
                 <div className="session-note cooldown"><span>COOL-DOWN</span><p>{workout.cooldown}</p></div>
                 <a className="workout-log-link" href="#log">Log this workout ↓</a>
