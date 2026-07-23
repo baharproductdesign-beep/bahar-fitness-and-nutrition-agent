@@ -25,12 +25,10 @@ const workouts = [
     day: "Monday", title: "Lower Body Strength", time: "55–70 min",
     warmup: "3–5 min easy bike or walk, then bodyweight squats, glute bridges and 1–3 light leg-press warm-up sets.",
     exercises: [
-      ["Seated leg press","3 × 8–12","Lightest setting → RPE 6–7","2 min","3–0–1–0","Back and pelvis supported; heels down; knees track over toes."],
-      ["Seated leg curl","3 × 10–12","Lightest setting → RPE 6–7","75–90 sec","2–1–2–0","Align knee with machine pivot; keep hips down."],
-      ["Hip thrust / glute drive","3 × 8–12","Empty or lightest setting","90–120 sec","2–1–1–1","Finish with ribs stacked; do not overarch."],
-      ["Leg extension","2 × 10–15","Lightest setting → RPE 6–7","60–90 sec","2–1–2–0","Align knee with pivot; extend without kicking."],
-      ["Standing calf raise","2 × 12–15","Bodyweight or light load","60 sec","2–1–2–1","Use full controlled range without bouncing."],
-      ["Pallof press","2 × 8–12/side","Light cable or band","45–60 sec","2-sec extension","Press without rotating; exhale with effort."],
+      ["Leg Press","3 × 10–12","Lightest setting · RPE 6–7","90 sec","3–1–2","Back and pelvis supported; heels down; knees track over toes.","/workouts/leg-press-start-finish.png"],
+      ["Matrix Seated Leg Curl","3 × 10–12","20 lb trial · RPE 6–7","90 sec","2–1–3","Align knees with the machine pivot; pull with heels and keep hips down.","/workouts/seated-leg-curl-start-finish.png"],
+      ["Hip Thrust Machine","3 × 10–12","Empty or lightest · RPE 6–7","90 sec","2–1–2","Keep ribs stacked and chin gently tucked; finish with glutes, not the low back.","/workouts/hip-thrust-start-finish.png"],
+      ["Supported Split Squat","2 × 8/side","Bodyweight · RPE 6","75 sec","3–1–2","Use support for balance; stay tall and track the front knee over the toes.","/workouts/supported-split-squat-start-finish.png"],
     ],
     cooldown: "3–6 min easy walking, gentle quad/hamstring mobility and relaxed breathing."
   },
@@ -194,9 +192,33 @@ export default function Home() {
               </summary>
               <div className="workout-content">
                 <div className="session-note"><span>WARM-UP</span><p>{workout.warmup}</p></div>
-                <div className="exercise-table">
-                  <div className="exercise-head"><span>Exercise</span><span>Work</span><span>Start / effort</span><span>Rest</span><span>Tempo</span></div>
-                  {workout.exercises.map(([name,work,start,rest,tempo,cue], exerciseIndex) =>
+                {dayIndex === 0 && <div className="readiness-card">
+                  <div><span>BEFORE YOU START</span><strong>Quick readiness check</strong></div>
+                  <p>Sleep · energy · soreness · joint or neck pain · hydration</p>
+                  <small><b>0–2</b> continue if stable · <b>3–4</b> reduce load or range · <b>5+</b> or sharp/radiating pain: stop</small>
+                </div>}
+                <div className={dayIndex === 0 ? "visual-exercise-grid" : "exercise-table"}>
+                  {dayIndex !== 0 && <div className="exercise-head"><span>Exercise</span><span>Work</span><span>Start / effort</span><span>Rest</span><span>Tempo</span></div>}
+                  {workout.exercises.map(([name,work,start,rest,tempo,cue,image], exerciseIndex) =>
+                    dayIndex === 0 ? <article className="visual-exercise-card" key={name}>
+                      <div className="instruction-image">
+                        <img src={image} alt={`${name} start and finish positions`}/>
+                        <span>START</span><span>FINISH</span>
+                      </div>
+                      <div className="visual-exercise-body">
+                        <p className="exercise-kicker">EXERCISE {exerciseIndex + 1}</p>
+                        <h3>{name}</h3>
+                        <div className="exercise-metrics">
+                          <div><strong>{work}</strong><span>SETS × REPS</span></div>
+                          <div><strong>{start}</strong><span>LOAD / EFFORT</span></div>
+                          <div><strong>{rest}</strong><span>REST</span></div>
+                          <div><strong>{tempo}</strong><span>TEMPO</span></div>
+                        </div>
+                        <p className="coach-cue"><b>Coach&apos;s cue:</b> {cue}</p>
+                        <details className="setup-guide"><summary>Setup & safety instructions</summary><p>Adjust the machine to fit your body, complete one easy rehearsal set, and use a pain-free range. Exhale through the effort and keep the final reps smooth.</p></details>
+                        <a className="exercise-log-button" href="#log">+ Log this exercise</a>
+                      </div>
+                    </article> :
                     <article className="exercise-row" key={name}>
                       <div className="exercise-name"><span>{String(exerciseIndex + 1).padStart(2,"0")}</span><div><h3>{name}</h3><p>{cue}</p></div></div>
                       <strong data-label="Work">{work}</strong>
