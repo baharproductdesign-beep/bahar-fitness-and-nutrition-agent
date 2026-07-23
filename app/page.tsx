@@ -20,6 +20,92 @@ const days = [
   { day:"Wednesday", date:"Jul 29", training:"Full Body Strength", total:"1,680 cal · 135P · 190C · 46F · 37 fiber", foods:["Overnight Oats","Mediterranean Chicken Bowl","Beef Stir-Fry","Cottage Cheese + Kiwi","Berry Yogurt Cup"] },
 ];
 
+const workouts = [
+  {
+    day: "Monday", title: "Lower Body Strength", time: "55–70 min",
+    warmup: "3–5 min easy bike or walk, then bodyweight squats, glute bridges and 1–3 light leg-press warm-up sets.",
+    exercises: [
+      ["Seated leg press","3 × 8–12","Lightest setting → RPE 6–7","2 min","3–0–1–0","Back and pelvis supported; heels down; knees track over toes."],
+      ["Seated leg curl","3 × 10–12","Lightest setting → RPE 6–7","75–90 sec","2–1–2–0","Align knee with machine pivot; keep hips down."],
+      ["Hip thrust / glute drive","3 × 8–12","Empty or lightest setting","90–120 sec","2–1–1–1","Finish with ribs stacked; do not overarch."],
+      ["Leg extension","2 × 10–15","Lightest setting → RPE 6–7","60–90 sec","2–1–2–0","Align knee with pivot; extend without kicking."],
+      ["Standing calf raise","2 × 12–15","Bodyweight or light load","60 sec","2–1–2–1","Use full controlled range without bouncing."],
+      ["Pallof press","2 × 8–12/side","Light cable or band","45–60 sec","2-sec extension","Press without rotating; exhale with effort."],
+    ],
+    cooldown: "3–6 min easy walking, gentle quad/hamstring mobility and relaxed breathing."
+  },
+  {
+    day: "Tuesday", title: "Wrist Rehab, Grip & Mobility", time: "25–40 min",
+    warmup: "One or two easy rounds of wrist circles and tendon glides. Keep symptoms stable at 0–2/10.",
+    exercises: [
+      ["Isometric wrist extension","3 × 20–30 sec/side","Very light resistance","45 sec","Steady hold","Support the forearm; keep wrist near neutral."],
+      ["Eccentric wrist extension","2 × 10–15/side","Very light dumbbell","45 sec","3-sec lower","Use the other hand to help lift; lower slowly."],
+      ["Pronation / supination","2 × 8–12/side","Light hammer or dumbbell","45 sec","Controlled","Keep elbow supported and movement pain-free."],
+      ["Farmer carry","3 × 20–30 m","Very light, neutral wrist","60–90 sec","Smooth walk","Stay tall, breathe continuously and avoid wrist bending."],
+      ["Thoracic rotation + pec stretch","2 rounds","Bodyweight","As needed","Slow","Move gently without forcing range."],
+    ],
+    cooldown: "Relax the hands and shoulders. A clinician-provided rehab plan overrides this menu."
+  },
+  {
+    day: "Wednesday", title: "Full Body Strength", time: "55–70 min",
+    warmup: "3–5 min easy cardio, hip and shoulder mobility, then 1–3 progressive warm-up sets for the first movement.",
+    exercises: [
+      ["Hack squat or goblet squat to box","3 × 8–10","Empty sled or 5–15 lb trial","2 min","3–1–1–0","Use pain-free depth; keep heels down and knees tracking."],
+      ["Chest-supported row","3 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Keep chest supported, wrists neutral and neck long."],
+      ["Machine chest press","3 × 8–12","Lightest setting → RPE 6–7","90–120 sec","3–0–1–0","Handles at mid-chest; wrists stacked; exhale to press."],
+      ["Cable pull-through or light RDL","2 × 10–12","Very light trial","90 sec","3–1–1–0","Hips travel back; stop before the back rounds."],
+      ["Neutral-grip lat pulldown","2 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Pull in front with ribs stacked; do not swing."],
+      ["Dead bug","2 × 6–10/side","Bodyweight","45–60 sec","3-sec reach","Long exhale; move only as far as the trunk stays controlled."],
+    ],
+    cooldown: "3–6 min easy walking and relaxed chest, hip and lat mobility."
+  },
+  {
+    day: "Thursday", title: "Pelvic Floor, Deep Core & Mobility", time: "25–40 min",
+    warmup: "Begin with relaxed 360° breathing. Do not hold your breath or force maximal contractions.",
+    exercises: [
+      ["360° diaphragmatic breathing","2 × 5 breaths","Bodyweight","30 sec","Slow","Expand ribs and abdomen, then exhale without bearing down."],
+      ["Contract and fully relax","2 × 5 gentle reps","Bodyweight","30 sec","Exhale with effort","Use a gentle contraction and allow complete relaxation."],
+      ["Heel slide","2 × 6–10/side","Bodyweight","45 sec","Slow","Keep ribs and pelvis controlled; reduce range if needed."],
+      ["Bird dog","2 × 6–8/side","Bodyweight","45 sec","3-sec reach","Avoid pelvic rotation; use bench or forearm support for wrist comfort."],
+      ["Side plank from knees","2 × 15–30 sec/side","Bodyweight","45 sec","Steady hold","Breathe normally and keep head aligned."],
+      ["Hip flexor, adductor and open-book mobility","2 rounds","Bodyweight","As needed","Slow","Use a comfortable range without forcing."],
+    ],
+    cooldown: "Finish with relaxed breathing. Stop for pelvic pain, worsening leaking, heaviness or difficulty relaxing."
+  },
+  {
+    day: "Friday", title: "Upper Body Strength", time: "55–70 min",
+    warmup: "3–5 min easy cardio, shoulder circles and light cable rows, then progressive warm-up sets for the first pull.",
+    exercises: [
+      ["Chest-supported row","3 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Chest supported; shoulders away from ears."],
+      ["Machine chest press","3 × 8–12","Lightest setting → RPE 6–7","90–120 sec","3–0–1–0","Keep back and feet supported; avoid excessive elbow flare."],
+      ["Neutral-grip lat pulldown","3 × 8–12","Lightest setting → RPE 6–7","90 sec","2–1–2–0","Pull toward upper chest without swinging."],
+      ["Reverse pec deck","2 × 12–15","Lightest setting","60–75 sec","2–1–2–0","Keep chest supported and range controlled."],
+      ["Cable lateral raise","2 × 10–15/side","Lowest load","60 sec","2–0–2–0","Raise in a comfortable plane without shrugging."],
+      ["Rope triceps pressdown","2 × 10–15","Lightest setting","60–75 sec","2–0–2–0","Keep elbows by ribs and wrists neutral."],
+      ["Hammer curl","2 × 10–15","2–5 lb/hand trial","60 sec","2–0–2–0","Keep neutral wrists; do not swing."],
+    ],
+    cooldown: "3–6 min gentle chest, upper-back and forearm mobility with relaxed breathing."
+  },
+  {
+    day: "Saturday", title: "Optional Recovery", time: "20–45 min",
+    warmup: "Start easier than you think you need and check energy, soreness and joint comfort.",
+    exercises: [
+      ["Easy walk, bike or gentle yoga","20–45 min","Conversational pace, RPE 3–5","As needed","Easy","Finish feeling better than you started."],
+      ["Recovery mobility circuit","1–2 easy rounds","Bodyweight","As needed","Slow","Choose comfortable hip, thoracic and shoulder mobility."],
+    ],
+    cooldown: "Slow the pace for 3–5 minutes and finish with calm breathing."
+  },
+  {
+    day: "Sunday", title: "Recovery & Weekly Review", time: "10–30 min",
+    warmup: "No formal warm-up required. Choose easy movement only if it supports recovery.",
+    exercises: [
+      ["Easy movement","As desired","RPE 2–4","As needed","Easy","No compensatory workout and no need to make up missed sessions."],
+      ["Weekly review","5–10 min","Reflect, do not judge","—","—","Review recovery, technique, adherence and one useful change for next week."],
+    ],
+    cooldown: "Set one clear next action for Monday and prioritize sleep, hydration and preparation."
+  },
+];
+
 const groceries = [
   ["Protein","Chicken breast","1.5 lb raw","Costco","Check stock"],
   ["Protein","Salmon fillets","12-14 oz raw","Costco / regular","Buy"],
@@ -64,7 +150,7 @@ export default function Home() {
       <nav className="topbar">
         <a className="brand" href="#top"><span>BF</span>Bahar Fitness & Nutrition Agent</a>
         <div className="navlinks">
-          <a href="#log">Log</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
+          <a href="#workouts">Workouts</a><a href="#log">Log</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
         </div>
       </nav>
 
@@ -90,6 +176,41 @@ export default function Home() {
           <article><span>STRENGTH DAYS</span><h3>Carbs near training</h3><p>Use the higher end of the range and keep a complete protein at every meal.</p></article>
           <article><span>RECOVERY DAYS</span><h3>Protein stays steady</h3><p>Use slightly smaller starch portions while preserving produce, fats and hydration.</p></article>
           <article><span>DAILY BASICS</span><h3>2.5-3 L water</h3><p>Creatine 3-5 g daily if already tolerated. Whey is optional, not required.</p></article>
+        </div>
+      </section>
+
+      <section className="workouts section" id="workouts">
+        <div className="section-heading">
+          <div><p className="eyebrow">COMPLETE WEEKLY PROGRAM</p><h2>Train with a clear plan</h2></div>
+          <p>Start conservatively, keep 2–4 reps in reserve and log the machine, settings and load. Modify or stop any movement that causes sharp, radiating or worsening symptoms.</p>
+        </div>
+        <div className="workout-list">
+          {workouts.map((workout, dayIndex) =>
+            <details className="workout-day" key={workout.day} open={dayIndex === 0}>
+              <summary>
+                <span className="workout-number">{String(dayIndex + 1).padStart(2,"0")}</span>
+                <span><small>{workout.day}</small><strong>{workout.title}</strong></span>
+                <b>{workout.time}</b>
+              </summary>
+              <div className="workout-content">
+                <div className="session-note"><span>WARM-UP</span><p>{workout.warmup}</p></div>
+                <div className="exercise-table">
+                  <div className="exercise-head"><span>Exercise</span><span>Work</span><span>Start / effort</span><span>Rest</span><span>Tempo</span></div>
+                  {workout.exercises.map(([name,work,start,rest,tempo,cue], exerciseIndex) =>
+                    <article className="exercise-row" key={name}>
+                      <div className="exercise-name"><span>{String(exerciseIndex + 1).padStart(2,"0")}</span><div><h3>{name}</h3><p>{cue}</p></div></div>
+                      <strong data-label="Work">{work}</strong>
+                      <strong data-label="Start / effort">{start}</strong>
+                      <strong data-label="Rest">{rest}</strong>
+                      <strong data-label="Tempo">{tempo}</strong>
+                    </article>
+                  )}
+                </div>
+                <div className="session-note cooldown"><span>COOL-DOWN</span><p>{workout.cooldown}</p></div>
+                <a className="workout-log-link" href="#log">Log this workout ↓</a>
+              </div>
+            </details>
+          )}
         </div>
       </section>
 
