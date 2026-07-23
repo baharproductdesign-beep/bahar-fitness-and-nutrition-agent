@@ -28,7 +28,7 @@ const workouts = [
     exercises: [
       ["Leg Press","3 × 10–12","Lightest setting · RPE 6–7","90 sec","3–1–2","Back and pelvis supported; heels down; knees track over toes.","/workouts/leg-press-start-finish.png"],
       ["Matrix Seated Leg Curl","3 × 10–12","20 lb trial · RPE 6–7","90 sec","2–1–3","Align knees with the machine pivot; pull with heels and keep hips down.","/workouts/seated-leg-curl-start-finish.png"],
-      ["Hip Thrust Machine","3 × 10–12","Empty or lightest · RPE 6–7","90 sec","2–1–2","Keep ribs stacked and chin gently tucked; finish with glutes, not the low back.","/workouts/hip-thrust-start-finish.png"],
+      ["Hip Thrust Machine","3 × 10–12","Lightest setting · RPE 6–7","90 sec","2–1–2","Keep your ribs stacked, chin gently tucked, and finish with your glutes—not your lower back.","/workouts/hip-thrust-start-finish.png"],
       ["Supported Split Squat","2 × 8/side","Bodyweight · RPE 6","75 sec","3–1–2","Use support for balance; stay tall and track the front knee over the toes.","/workouts/supported-split-squat-start-finish.png"],
     ],
     cooldown: "3–6 min easy walking, gentle quad/hamstring mobility and relaxed breathing."
