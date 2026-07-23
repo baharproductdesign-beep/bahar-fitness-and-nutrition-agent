@@ -34,17 +34,19 @@ const workouts = [
     cooldown: "3–6 min easy walking, gentle quad/hamstring mobility and relaxed breathing."
   },
   {
-    day: "Tuesday", title: "Wrist Rehab, Grip & Mobility", time: "25–40 min",
+    day: "Tuesday", title: "Wrist Rehab, Grip & Mobility", time: "11–20 min",
     guideImage: "/instructions/tuesday-flow.png",
-    warmup: "One or two easy rounds of wrist circles and tendon glides. Keep symptoms stable at 0–2/10.",
+    techniqueImage: "/instructions/tuesday-wrist-technique.png",
+    techniqueTitle: "Exact wrist sequence",
+    techniqueText: "Support your forearm, relax your shoulder and move only through a comfortable wrist range. Use 2–3 lb only if symptoms stay stable and form remains controlled.",
+    warmup: "1–2 easy minutes of wrist circles and tendon glides. Keep symptoms stable at 0–2/10.",
     exercises: [
-      ["Isometric wrist extension","3 × 20–30 sec/side","Very light resistance","45 sec","Steady hold","Support the forearm; keep wrist near neutral."],
-      ["Eccentric wrist extension","2 × 10–15/side","Very light dumbbell","45 sec","3-sec lower","Use the other hand to help lift; lower slowly."],
-      ["Pronation / supination","2 × 8–12/side","Light hammer or dumbbell","45 sec","Controlled","Keep elbow supported and movement pain-free."],
-      ["Farmer carry","3 × 20–30 m","Very light, neutral wrist","60–90 sec","Smooth walk","Stay tall, breathe continuously and avoid wrist bending."],
-      ["Thoracic rotation + pec stretch","2 rounds","Bodyweight","As needed","Slow","Move gently without forcing range."],
+      ["Static forearm stretch","1 × 30 sec/side","Gentle tension only","20 sec","Steady hold","Keep the elbow comfortable and avoid forcing the wrist."],
+      ["Palm-down wrist curl","3 sets","2–3 lb trial","40 sec","Slow and controlled","Support the forearm; lift and lower through a small pain-free range."],
+      ["Palm-up wrist curl","3 sets","2–3 lb trial","40 sec","Slow and controlled","Keep the forearm supported and the shoulder relaxed."],
+      ["Static wrist-flexion stretch","1 × 30 sec/side","Gentle tension only","—","Steady hold","Use light pressure; stop for tingling, sharp pain or increasing symptoms."],
     ],
-    cooldown: "Relax the hands and shoulders. A clinician-provided rehab plan overrides this menu."
+    cooldown: "Relax the hands and shoulders. Optional: 10 minutes of gentle full-body stretching. A clinician-provided rehab plan overrides this menu."
   },
   {
     day: "Wednesday", title: "Full Body Strength", time: "55–70 min",
@@ -72,10 +74,14 @@ const workouts = [
   {
     day: "Thursday", title: "Pelvic Floor, Deep Core & Mobility", time: "25–40 min",
     guideImage: "/instructions/thursday-flow.png",
+    techniqueImage: "/instructions/posterior-pelvic-tilt-technique.png",
+    techniqueTitle: "Posterior pelvic tilt",
+    techniqueText: "Exhale gently, let the ribs soften down, then make a small pelvic tuck so the lower back softly meets the mat. Use light abdominal and glute effort, keep breathing, and fully relax between reps.",
     warmup: "Begin with relaxed 360° breathing. Do not hold your breath or force maximal contractions.",
     exercises: [
       ["360° diaphragmatic breathing","2 × 5 breaths","Bodyweight","30 sec","Slow","Expand ribs and abdomen, then exhale without bearing down."],
       ["Contract and fully relax","2 × 5 gentle reps","Bodyweight","30 sec","Exhale with effort","Use a gentle contraction and allow complete relaxation."],
+      ["Posterior pelvic tilt","3 × 10–15","Light effort · about 50–60%","30–45 sec","5-sec hold","Exhale, gently tuck, keep the neck relaxed, then fully release."],
       ["Heel slide","2 × 6–10/side","Bodyweight","45 sec","Slow","Keep ribs and pelvis controlled; reduce range if needed."],
       ["Bird dog","2 × 6–8/side","Bodyweight","45 sec","3-sec reach","Avoid pelvic rotation; use bench or forearm support for wrist comfort."],
       ["Side plank from knees","2 × 15–30 sec/side","Bodyweight","45 sec","Steady hold","Breathe normally and keep head aligned."],
@@ -277,6 +283,18 @@ export default function Home() {
                     </article>
                   )}
                 </div>
+                {"techniqueImage" in workout && workout.techniqueImage && <article className="technique-guide">
+                  <div className="technique-guide-image">
+                    <img src={workout.techniqueImage} alt={`${workout.techniqueTitle} visual instructions`}/>
+                    <span>FOLLOW THE ARROWS</span>
+                  </div>
+                  <div>
+                    <p className="eyebrow">TECHNIQUE SPOTLIGHT</p>
+                    <h3>{workout.techniqueTitle}</h3>
+                    <p>{workout.techniqueText}</p>
+                    <small>Stop or reduce the range if symptoms reach 3–4/10. Stop for 5+/10, sharp, radiating, worsening pain, numbness or tingling.</small>
+                  </div>
+                </article>}
                 <div className="flow-visual cooldown-visual">
                   <div className="flow-label"><span>STEP 3</span><strong>Visual cool-down instructions</strong></div>
                   <div className="flow-crop cooldown"><img src={workout.guideImage} alt={`${workout.day} cool-down exercise instructions`}/><span className="sequence-arrow">FOLLOW LEFT <b>→</b> RIGHT</span></div>
