@@ -175,7 +175,7 @@ export default function Home() {
       <nav className="topbar">
         <a className="brand" href="#top"><span>BF</span>Bahar Fitness & Nutrition Agent</a>
         <div className="navlinks">
-          <a href="#workouts">Workouts</a><a href="#log">Log</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
+          <a href="#product-demo">Demo</a><a href="#workouts">Workouts</a><a href="#log">Log</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
         </div>
       </nav>
 
@@ -186,8 +186,11 @@ export default function Home() {
           <h1>Your fitness.<br/>Your nutrition.<br/><em>One place.</em></h1>
           <p>A responsive home for your meal plan, recipes, groceries, preparation, food log and exercise history.</p>
           <a className="button" href="#log">Log today <span>↓</span></a>
+          <a href="#product-demo" style={{color:"inherit",display:"inline-block",marginTop:16,fontWeight:700}}>Watch the product demo →</a>
         </div>
       </section>
+
+      <MotionDemo />
 
       <section className="dashboard section">
         <div className="section-heading">
@@ -388,3 +391,4 @@ export default function Home() {
   );
 }
 import Tracker, { ExerciseLogLink } from "./Tracker";
+import MotionDemo from "./MotionDemo";
