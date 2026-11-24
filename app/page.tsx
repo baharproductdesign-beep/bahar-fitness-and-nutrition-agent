@@ -276,7 +276,7 @@ export default function Home() {
                         <p className="coach-cue"><b>Coach&apos;s cue:</b> {cue}</p>
                         <p className="posture-cue"><b>Form check:</b> neutral neck · ribs stacked · joints aligned · controlled return</p>
                         <details className="setup-guide"><summary>Setup & safety instructions</summary><p>Adjust the machine to fit your body, complete one easy rehearsal set, and use a pain-free range. Exhale through the effort and keep the final reps smooth. Reduce the load if your posture changes.</p></details>
-                        <a className="exercise-log-button" href="#log">+ Log this exercise</a>
+                        <ExerciseLogLink name={name} work={work} />
                       </div>
                     </article> :
                     <article className="exercise-row" key={name}>
@@ -284,7 +284,7 @@ export default function Home() {
                       <strong data-label="Work">{work}</strong>
                       <strong data-label="Start / effort">{start}</strong>
                       <strong data-label="Rest">{rest}</strong>
-                      <strong data-label="Tempo">{tempo}</strong>
+                      <strong data-label="Tempo">{tempo}</strong><ExerciseLogLink name={name} work={work} />
                     </article>
                   )}
                 </div>
@@ -387,4 +387,4 @@ export default function Home() {
     </main>
   );
 }
-import Tracker from "./Tracker";
+import Tracker, { ExerciseLogLink } from "./Tracker";
