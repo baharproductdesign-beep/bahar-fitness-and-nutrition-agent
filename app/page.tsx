@@ -175,7 +175,7 @@ export default function Home() {
       <nav className="topbar">
         <a className="brand" href="#top"><span>BF</span>Bahar Fitness & Nutrition Agent</a>
         <div className="navlinks">
-          <a href="#product-demo">Demo</a><a href="#workouts">Workouts</a><a href="#log">Log</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
+          <a href="#product-demo">Demo</a><a href="#workouts">Workouts</a><a href="#log">Log</a><a href="#week">Week</a><a href="#meal-match">Find a meal</a><a href="#recipes">Recipes</a><a href="#grocery">Grocery</a><a href="#prep">Prep</a>
         </div>
       </nav>
 
@@ -336,6 +336,8 @@ export default function Home() {
         )}</div>
       </section>
 
+      <MealMatch recipes={Object.values(meals)} />
+
       <section className="recipes section" id="recipes">
         <div className="section-heading"><div><p className="eyebrow">RECIPE LIBRARY</p><h2>Practical, repeatable meals</h2></div><p>All protein and grain amounts clearly identify cooked or dry/raw measurements.</p></div>
         <div className="recipe-grid">{Object.values(meals).map(m=>
@@ -392,3 +394,4 @@ export default function Home() {
 }
 import Tracker, { ExerciseLogLink } from "./Tracker";
 import MotionDemo from "./MotionDemo";
+import MealMatch from "./MealMatch";
