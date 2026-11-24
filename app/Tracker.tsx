@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type FoodEntry = { id: string; date: string; meal: string; food: string; calories: number; protein: number };
 type ExerciseEntry = { id: string; date: string; exercise: string; sets: number; reps: number; weight: number; rpe: number; notes: string };
@@ -11,12 +11,47 @@ const today = () => {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 };
 
+export function ExerciseLogLink({ name, work }: { name: string; work: string }) {
+  return <a className="exercise-log-button" href="#exercise-logger" onClick={(event) => {
+    event.preventDefault();
+    window.dispatchEvent(new CustomEvent("bahar-exercise-select", { detail: { name, work } }));
+  }}>+ Log this exercise</a>;
+}
+
 export default function Tracker() {
   const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
   const [readiness, setReadiness] = useState<ReadinessEntry[]>([]);
   const [ready, setReady] = useState(false);
   const [localDate, setLocalDate] = useState("");
+  const [exerciseName, setExerciseName] = useState("");
+  const [message, setMessage] = useState("");
+  const [showHistory, setShowHistory] = useState(false);
+  const exerciseForm = useRef<HTMLFormElement>(null);
+  const previous = exercises.filter(x => x.exercise.trim().toLowerCase() === exerciseName.trim().toLowerCase()).sort((a,b) => b.date.localeCompare(a.date))[0];
+
+  useEffect(() => {
+    const select = (event: Event) => {
+      const { name, work } = (event as CustomEvent<{ name: string; work: string }>).detail;
+      const form = exerciseForm.current;
+      if (!form) return;
+      const field = (key: string) => form.elements.namedItem(key) as HTMLInputElement;
+      form.reset();
+      field("date").value = today();
+      setExerciseName(name);
+      setMessage("");
+      const planned = work.match(/^(\d+)\s*[×x]\s*(\d+)(?:[–-](\d+))?\s*(?:\/side)?$/i);
+      if (planned) {
+        field("sets").value = planned[1];
+        field("reps").value = planned[2];
+      }
+      // Actual weight and effort must be entered by the user, not assumed.
+      field("exercise").focus();
+      document.getElementById("exercise-logger")?.scrollIntoView({ block: "start" });
+    };
+    window.addEventListener("bahar-exercise-select", select);
+    return () => window.removeEventListener("bahar-exercise-select", select);
+  }, []);
 
   useEffect(() => {
     setLocalDate(today());
@@ -48,8 +83,12 @@ export default function Tracker() {
   function addExercise(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    setExercises(current => [{ id: crypto.randomUUID(), date: String(data.get("date")), exercise: String(data.get("exercise")), sets: Number(data.get("sets")), reps: Number(data.get("reps")), weight: Number(data.get("weight")), rpe: Number(data.get("rpe")), notes: String(data.get("notes")) }, ...current]);
+    const name = String(data.get("exercise")).trim();
+    if (!name) { setMessage("Enter an exercise name."); return; }
+    setExercises(current => [{ id: crypto.randomUUID(), date: String(data.get("date")), exercise: name, sets: Number(data.get("sets")), reps: Number(data.get("reps")), weight: Number(data.get("weight")), rpe: Number(data.get("rpe")), notes: String(data.get("notes")) }, ...current]);
     event.currentTarget.reset();
+    setExerciseName("");
+    setMessage(`Added ${name} to your exercise history.`);
   }
 
   function addReadiness(event: FormEvent<HTMLFormElement>) {
@@ -107,23 +146,26 @@ export default function Tracker() {
             )}
           </div>
         </article>
-        <article className="logger-card">
+        <article className="logger-card" id="exercise-logger">
           <div className="logger-title"><span>02</span><div><p className="eyebrow">TRAINING</p><h3>Add exercise</h3></div></div>
-          <form onSubmit={addExercise} className="log-form">
+          <form ref={exerciseForm} onSubmit={addExercise} className="log-form">
             <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
-            <label className="wide">Exercise<input name="exercise" placeholder="Matrix chest press" required /></label>
+            <label className="wide">Exercise<input name="exercise" value={exerciseName} onChange={e => { setExerciseName(e.target.value); setMessage(""); }} placeholder="Matrix chest press" required /></label>
+            {previous && <p className="wide readiness-rule">Last recorded ({previous.date}): {previous.sets} × {previous.reps} · {previous.weight} lb · RPE {previous.rpe}. Use as a reference, not an automatic increase.</p>}
             <label>Sets<input name="sets" type="number" min="1" placeholder="3" required /></label>
             <label>Reps<input name="reps" type="number" min="1" placeholder="10" required /></label>
             <label>Weight (lb)<input name="weight" type="number" min="0" step="0.5" placeholder="20" required /></label>
             <label>RPE<input name="rpe" type="number" min="1" max="10" step="0.5" placeholder="7" required /></label>
             <label className="wide">Notes<input name="notes" placeholder="Smooth reps, no pain" /></label>
-            <button>Add exercise</button>
+            <button disabled={!ready}>Add exercise</button>
+            <p className="wide" role="status" aria-live="polite">{message}</p>
           </form>
           <div className="entries">
-            {exercises.length === 0 ? <p className="empty">Your exercise entries will appear here.</p> : exercises.slice(0, 8).map(x =>
-              <div className="entry" key={x.id}><div><strong>{x.exercise}</strong><small>{x.date} · {x.sets} × {x.reps} · {x.weight} lb · RPE {x.rpe}{x.notes ? ` · ${x.notes}` : ""}</small></div><button aria-label={`Delete ${x.exercise}`} onClick={() => setExercises(v => v.filter(i => i.id !== x.id))}>×</button></div>
+            {exercises.length === 0 ? <p className="empty">Your exercise entries will appear here.</p> : exercises.slice(0, showHistory ? undefined : 8).map(x =>
+              <div className="entry exercise-entry" key={x.id}><div><strong>{x.exercise}</strong><small>{x.date} · {x.sets} × {x.reps} · {x.weight} lb · RPE {x.rpe}{x.notes ? ` · ${x.notes}` : ""}</small></div><button aria-label={`Delete ${x.exercise}`} onClick={() => setExercises(v => v.filter(i => i.id !== x.id))}>×</button></div>
             )}
           </div>
+          {exercises.length > 8 && <button type="button" onClick={() => setShowHistory(v => !v)}>{showHistory ? "Show recent entries" : "Show all exercise history"}</button>}
         </article>
       </div>
     </section>
