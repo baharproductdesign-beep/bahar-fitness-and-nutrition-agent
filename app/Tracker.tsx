@@ -6,13 +6,23 @@ type FoodEntry = { id: string; date: string; meal: string; food: string; calorie
 type ExerciseEntry = { id: string; date: string; exercise: string; sets: number; reps: number; weight: number; rpe: number; notes: string };
 type ReadinessEntry = { id: string; date: string; sleep: number; stress: number; energy: number; soreness: number; pain: number; hydration: string; notes: string };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const date = new Date();
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+};
 
 export default function Tracker() {
   const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
   const [readiness, setReadiness] = useState<ReadinessEntry[]>([]);
   const [ready, setReady] = useState(false);
+  const [localDate, setLocalDate] = useState("");
+
+  useEffect(() => {
+    setLocalDate(today());
+    const timer = window.setInterval(() => setLocalDate(today()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     setFoods(JSON.parse(localStorage.getItem("bahar-food-log") || "[]"));
@@ -24,9 +34,9 @@ export default function Tracker() {
   useEffect(() => { if (ready) localStorage.setItem("bahar-exercise-log", JSON.stringify(exercises)); }, [exercises, ready]);
   useEffect(() => { if (ready) localStorage.setItem("bahar-readiness-log", JSON.stringify(readiness)); }, [readiness, ready]);
 
-  const totals = useMemo(() => foods.filter(x => x.date === today()).reduce((a, x) => ({
+  const totals = useMemo(() => foods.filter(x => x.date === localDate).reduce((a, x) => ({
     calories: a.calories + x.calories, protein: a.protein + x.protein,
-  }), { calories: 0, protein: 0 }), [foods]);
+  }), { calories: 0, protein: 0 }), [foods, localDate]);
 
   function addFood(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,13 +68,13 @@ export default function Tracker() {
       <div className="today-summary">
         <div><span>Today&apos;s calories</span><strong>{totals.calories.toLocaleString()}</strong><small>of 1,600–1,700</small></div>
         <div><span>Today&apos;s protein</span><strong>{totals.protein} g</strong><small>of 130–140 g</small></div>
-        <div><span>Exercises logged</span><strong>{exercises.filter(x => x.date === today()).length}</strong><small>today</small></div>
+        <div><span>Exercises logged</span><strong>{exercises.filter(x => x.date === localDate).length}</strong><small>today</small></div>
       </div>
       <div className="logger-grid">
         <article className="logger-card readiness-logger" id="readiness">
           <div className="logger-title"><span>✓</span><div><p className="eyebrow">BEFORE TRAINING</p><h3>Log readiness</h3></div></div>
           <form onSubmit={addReadiness} className="log-form readiness-form">
-            <label>Date<input name="date" type="date" defaultValue={today()} required /></label>
+            <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
             <label>Sleep (hours)<input name="sleep" type="number" min="0" max="24" step="0.5" placeholder="7" required /></label>
             <label>Stress (0–10)<input name="stress" type="number" min="0" max="10" placeholder="4" required /></label>
             <label>Energy (0–10)<input name="energy" type="number" min="0" max="10" placeholder="7" required /></label>
@@ -84,7 +94,7 @@ export default function Tracker() {
         <article className="logger-card">
           <div className="logger-title"><span>01</span><div><p className="eyebrow">NUTRITION</p><h3>Add food</h3></div></div>
           <form onSubmit={addFood} className="log-form">
-            <label>Date<input name="date" type="date" defaultValue={today()} required /></label>
+            <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
             <label>Meal<select name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Dessert</option></select></label>
             <label className="wide">Food or meal<input name="food" placeholder="Chicken quinoa bowl" required /></label>
             <label>Calories<input name="calories" type="number" min="0" placeholder="430" required /></label>
@@ -100,7 +110,7 @@ export default function Tracker() {
         <article className="logger-card">
           <div className="logger-title"><span>02</span><div><p className="eyebrow">TRAINING</p><h3>Add exercise</h3></div></div>
           <form onSubmit={addExercise} className="log-form">
-            <label>Date<input name="date" type="date" defaultValue={today()} required /></label>
+            <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
             <label className="wide">Exercise<input name="exercise" placeholder="Matrix chest press" required /></label>
             <label>Sets<input name="sets" type="number" min="1" placeholder="3" required /></label>
             <label>Reps<input name="reps" type="number" min="1" placeholder="10" required /></label>
