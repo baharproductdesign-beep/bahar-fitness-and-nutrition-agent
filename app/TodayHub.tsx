@@ -144,6 +144,8 @@ export default function TodayHub() {
 
   const calPct = Math.min(100, Math.round((totals.calories / macroTargets.caloriesMax) * 100));
   const proteinPct = Math.min(100, Math.round((totals.protein / macroTargets.proteinMax) * 100));
+  const calRemaining = Math.max(0, macroTargets.caloriesMin - totals.calories);
+  const proteinRemaining = Math.max(0, macroTargets.proteinMin - totals.protein);
   const readinessBand = todayReadiness ? getReadinessBand(todayReadiness.pain) : null;
 
   return (
@@ -219,6 +221,9 @@ export default function TodayHub() {
                 <strong>
                   {totals.calories.toLocaleString()} <small>/ {macroTargets.caloriesLabel}</small>
                 </strong>
+                <small className="remaining-note">
+                  {calRemaining > 0 ? `${calRemaining.toLocaleString()} cal to lower target` : "Within starting range"}
+                </small>
               </div>
               <div className="meter" aria-hidden="true">
                 <i style={{ width: `${calPct}%` }} />
@@ -230,6 +235,9 @@ export default function TodayHub() {
                 <strong>
                   {totals.protein} g <small>/ {macroTargets.proteinLabel}</small>
                 </strong>
+                <small className="remaining-note">
+                  {proteinRemaining > 0 ? `${proteinRemaining} g protein to lower target` : "Protein target met"}
+                </small>
               </div>
               <div className="meter" aria-hidden="true">
                 <i style={{ width: `${proteinPct}%` }} />

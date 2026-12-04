@@ -1,0 +1,15 @@
+{
+  "appId": "com.bahartehranian.fitnessnutrition",
+  "appName": "Bahar Fitness",
+  "webDir": "out",
+  "server": {
+    "url": "https://bahar-fitness-and-nutrition-agent.vercel.app",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

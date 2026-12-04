@@ -17,9 +17,13 @@ function Macro({ value, label }: { value: string; label: string }) {
 
 export default function Home() {
   return (
-    <main>
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <PwaSupport />
       <MobileNav />
+      <main id="main-content" tabIndex={-1}>
 
       <section className="hero" id="top">
         <div className="hero-image">
@@ -384,14 +388,21 @@ export default function Home() {
       </section>
 
       <WeeklyReviewSection />
+      </main>
 
       <footer>
         <div className="brand">
           <span>BF</span>Bahar Fitness &amp; Nutrition Agent
         </div>
-        <p>Consistency builds the structure. Nourishment builds the strength.</p>
+        <div className="footer-meta">
+          <p>Consistency builds the structure. Nourishment builds the strength.</p>
+          <p className="footer-api-links">
+            JSON API: <a href="/api/health">/api/health</a> · <a href="/api/plan">/api/plan</a> ·{" "}
+            <a href="/api/recipes/match?ingredients=Greek%20yogurt,Oats,Berries">/api/recipes/match</a>
+          </p>
+        </div>
         <a href="#top">Back to top ↑</a>
       </footer>
-    </main>
+    </div>
   );
 }

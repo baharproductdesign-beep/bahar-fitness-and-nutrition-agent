@@ -85,7 +85,7 @@ export default function MobileNav() {
   }, []);
 
   return (
-    <>
+    <header className="site-header">
       <nav className="topbar" aria-label="Primary navigation">
         <a className="brand" href="#top" onClick={() => setMenuOpen(false)}>
           <span>BF</span>
@@ -174,6 +174,6 @@ export default function MobileNav() {
           );
         })}
       </nav>
-    </>
+    </header>
   );
 }

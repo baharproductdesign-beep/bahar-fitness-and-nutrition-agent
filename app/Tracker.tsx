@@ -53,10 +53,12 @@ export default function Tracker() {
   const [deletedItem, setDeletedItem] = useState<DeletedItem | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [filterTodayOnly, setFilterTodayOnly] = useState(false);
+  const [backupMessage, setBackupMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
 
   const exerciseForm = useRef<HTMLFormElement>(null);
   const foodForm = useRef<HTMLFormElement>(null);
   const readinessForm = useRef<HTMLFormElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   const previous = exercises
     .filter((x) => x.exercise.trim().toLowerCase() === exerciseName.trim().toLowerCase())
@@ -353,6 +355,60 @@ export default function Tracker() {
     setDeletedItem(null);
   }
 
+  function exportBackupJson() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      app: "Bahar Fitness & Nutrition Agent",
+      foods,
+      exercises,
+      readiness,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `bahar-fitness-logs-${getLocalDate()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setBackupMessage({
+      tone: "ok",
+      text: `Exported ${foods.length} food, ${exercises.length} exercise, and ${readiness.length} readiness entries.`,
+    });
+  }
+
+  async function importBackupJson(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as {
+        foods?: unknown;
+        exercises?: unknown;
+        readiness?: unknown;
+      };
+      if (!Array.isArray(parsed.foods) || !Array.isArray(parsed.exercises) || !Array.isArray(parsed.readiness)) {
+        setBackupMessage({
+          tone: "err",
+          text: "Invalid backup file: expected JSON with foods, exercises, and readiness arrays.",
+        });
+        return;
+      }
+      setFoods(parsed.foods as FoodEntry[]);
+      setExercises(parsed.exercises as ExerciseEntry[]);
+      setReadiness(parsed.readiness as ReadinessEntry[]);
+      setBackupMessage({
+        tone: "ok",
+        text: `Restored ${parsed.foods.length} food, ${parsed.exercises.length} exercise, and ${parsed.readiness.length} readiness entries.`,
+      });
+    } catch {
+      setBackupMessage({
+        tone: "err",
+        text: "Could not read that file as valid JSON backup.",
+      });
+    }
+  }
+
   const visibleFoods = filterTodayOnly ? foods.filter((x) => x.date === localDate) : foods;
   const visibleExercises = filterTodayOnly ? exercises.filter((x) => x.date === localDate) : exercises;
 
@@ -365,14 +421,41 @@ export default function Tracker() {
         </div>
         <div className="tracker-head-controls">
           <p>Your entries save privately in this browser on this device.</p>
-          <div className="filter-pills" role="group" aria-label="Filter logged entries">
-            <button type="button" aria-pressed={!filterTodayOnly} onClick={() => setFilterTodayOnly(false)}>
-              All entries
-            </button>
-            <button type="button" aria-pressed={filterTodayOnly} onClick={() => setFilterTodayOnly(true)}>
-              Today only
-            </button>
+          <div className="tracker-control-row">
+            <div className="filter-pills" role="group" aria-label="Filter logged entries">
+              <button type="button" aria-pressed={!filterTodayOnly} onClick={() => setFilterTodayOnly(false)}>
+                All entries
+              </button>
+              <button type="button" aria-pressed={filterTodayOnly} onClick={() => setFilterTodayOnly(true)}>
+                Today only
+              </button>
+            </div>
+            <div className="backup-controls" role="group" aria-label="Backup and restore local logs">
+              <button type="button" onClick={exportBackupJson}>
+                Export JSON
+              </button>
+              <button type="button" onClick={() => importInputRef.current?.click()}>
+                Import JSON
+              </button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                aria-label="Choose JSON backup file to import"
+                className="sr-only-input"
+                onChange={importBackupJson}
+              />
+            </div>
           </div>
+          {backupMessage && (
+            <p
+              className={`inline-feedback ${backupMessage.tone === "err" ? "error" : "success"}`}
+              role={backupMessage.tone === "err" ? "alert" : "status"}
+              aria-live="polite"
+            >
+              {backupMessage.text}
+            </p>
+          )}
         </div>
       </div>
 

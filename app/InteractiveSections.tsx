@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { days, groceries, mealList, reviewPrompts, type MealRecipe, type PlannedFoodItem } from "./data";
+import { days, groceries, reviewPrompts, type MealRecipe, type PlannedFoodItem } from "./data";
 import {
   dispatchFoodQuickLog,
   dispatchGroceryAdd,
@@ -10,6 +10,7 @@ import {
   type CustomGroceryItem,
   type GroceryAddDetail,
 } from "./events";
+import { FRIDGE_INGREDIENTS, rankRecipesByIngredients } from "./tfidf";
 
 const EMPTY_BOOL_MAP: Record<string, boolean> = {};
 const EMPTY_STRING_MAP: Record<string, string> = {};
@@ -107,6 +108,64 @@ export function WeekPlanSection() {
 
 export function RecipesSection() {
   const [statusMap, setStatusMap] = useState<Record<string, string>>({});
+  const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
+  const [queryText, setQueryText] = useState("");
+  const [apiPreview, setApiPreview] = useState<string | null>(null);
+  const [apiLoading, setApiLoading] = useState(false);
+
+  const report = useMemo(
+    () => rankRecipesByIngredients(selectedIngredients, queryText),
+    [selectedIngredients, queryText],
+  );
+
+  const isFiltering = selectedIngredients.length > 0 || queryText.trim().length > 0;
+
+  function toggleIngredient(ingredient: string) {
+    setApiPreview(null);
+    setSelectedIngredients((prev) =>
+      prev.includes(ingredient) ? prev.filter((item) => item !== ingredient) : [...prev, ingredient],
+    );
+  }
+
+  function applyPreset(items: string[]) {
+    setApiPreview(null);
+    setQueryText("");
+    setSelectedIngredients(items);
+  }
+
+  async function inspectLiveApi() {
+    setApiLoading(true);
+    try {
+      const response = await fetch("/api/recipes/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ingredients: selectedIngredients, query: queryText }),
+      });
+      const json = (await response.json()) as {
+        model?: string;
+        confidence?: string;
+        reason?: string;
+        results?: Array<{ recipe?: { name?: string }; score?: number; confidence?: string }>;
+      };
+      const summary = {
+        status: response.status,
+        endpoint: "POST /api/recipes/match",
+        model: json.model,
+        confidence: json.confidence,
+        reason: json.reason,
+        topMatches: (json.results ?? []).slice(0, 3).map((r) => ({
+          name: r.recipe?.name,
+          score: Number((r.score ?? 0).toFixed(3)),
+          confidence: r.confidence,
+        })),
+      };
+      setApiPreview(JSON.stringify(summary, null, 2));
+    } catch {
+      setApiPreview(JSON.stringify({ error: "API unavailable while offline; client TF-IDF fallback remains active." }, null, 2));
+    } finally {
+      setApiLoading(false);
+    }
+  }
 
   function logRecipe(recipe: MealRecipe) {
     dispatchFoodQuickLog({
@@ -137,58 +196,152 @@ export function RecipesSection() {
     <section className="recipes section" id="recipes">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">RECIPE LIBRARY</p>
+          <p className="eyebrow">RECIPE LIBRARY · EXPLAINABLE TF-IDF MATCHER</p>
           <h2>Practical, repeatable meals</h2>
         </div>
-        <p>All protein and grain amounts clearly identify cooked or dry/raw measurements. Log any meal in one tap or send its ingredients to your shopping list.</p>
+        <p>
+          Pick what is in your fridge to rank meals by TF-IDF similarity, inspect why each matched, or abstain when nothing fits. Every recipe connects in one tap to Today&apos;s log and your grocery list.
+        </p>
       </div>
-      <div className="recipe-grid">
-        {mealList.map((m) => (
-          <article className="recipe-card" key={m.name}>
-            <img src={m.image} alt={m.name} />
-            <div className="recipe-body">
-              <div className="recipe-title">
-                <h3>{m.name}</h3>
-                <span>{m.cal} cal</span>
-              </div>
-              <div className="chips">
-                <b>{m.p}P</b>
-                <b>{m.c}C</b>
-                <b>{m.f}F</b>
-                <b>{m.fiber} fiber</b>
-              </div>
-              <p>
-                <strong>Serving</strong> {m.serving}
-              </p>
-              <div className="recipe-actions">
-                <button type="button" className="recipe-primary-btn" onClick={() => logRecipe(m)}>
-                  + Log meal
-                </button>
-                <button type="button" className="recipe-secondary-btn" onClick={() => addIngredients(m)}>
-                  + To grocery
-                </button>
-              </div>
-              {statusMap[m.id] && (
-                <p className="recipe-feedback" role="status" aria-live="polite">
-                  {statusMap[m.id]}{" "}
-                  <a href={statusMap[m.id].includes("Grocery") ? "#grocery" : "#log"}>
-                    {statusMap[m.id].includes("Grocery") ? "View list ↓" : "View log ↑"}
-                  </a>
-                </p>
-              )}
-              <details>
-                <summary>Prep and storage</summary>
-                <p>
-                  <strong>Method</strong> {m.method}
-                </p>
-                <p>
-                  <strong>Store</strong> {m.store}
-                </p>
-              </details>
-            </div>
-          </article>
-        ))}
+
+      <div className="recipe-matcher-panel" aria-label="Filter and rank recipes by ingredients">
+        <div className="matcher-top-row">
+          <label className="matcher-search">
+            <span>SEARCH INGREDIENTS OR MEALS</span>
+            <input
+              type="search"
+              value={queryText}
+              onChange={(e) => {
+                setApiPreview(null);
+                setQueryText(e.target.value);
+              }}
+              placeholder="Search salmon, yogurt, lime, oats…"
+            />
+          </label>
+          <div className="matcher-presets" role="group" aria-label="Example match scenarios">
+            <button type="button" onClick={() => applyPreset(["Greek yogurt", "Oats", "Berries"])}>
+              Strong match
+            </button>
+            <button type="button" onClick={() => applyPreset(["Chicken", "Broccoli"])}>
+              Partial match
+            </button>
+            <button type="button" onClick={() => applyPreset(["Tofu", "Pasta"])}>
+              No reliable match
+            </button>
+            {isFiltering && (
+              <button type="button" className="preset-reset" onClick={() => applyPreset([])}>
+                Show all 9
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="ingredient-chip-grid" role="group" aria-label="Fridge ingredients">
+          {FRIDGE_INGREDIENTS.map((ingredient) => {
+            const active = selectedIngredients.includes(ingredient);
+            return (
+              <button
+                key={ingredient}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleIngredient(ingredient)}
+              >
+                {active ? `✓ ${ingredient}` : `+ ${ingredient}`}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="matcher-status-bar">
+          <p role="status" aria-live="polite">
+            {report.reason}
+          </p>
+          <button type="button" className="api-inspect-btn" onClick={inspectLiveApi} disabled={apiLoading}>
+            {apiLoading ? "Calling API…" : "Test POST /api/recipes/match"}
+          </button>
+        </div>
+
+        {apiPreview && (
+          <pre className="api-preview-code" aria-label="Live API JSON response">
+            <code>{apiPreview}</code>
+          </pre>
+        )}
       </div>
+
+      {report.confidence === "none" ? (
+        <article className="no-match-card" role="status" aria-live="polite">
+          <div>
+            <span className="band-pill band-caution">ABSTAINED · SCORE BELOW 0.14 THRESHOLD</span>
+            <h3>No reliable match for your current selection</h3>
+            <p>{report.reason}</p>
+          </div>
+          <div className="no-match-actions">
+            <button type="button" className="recipe-primary-btn" onClick={() => applyPreset([])}>
+              Show all 9 core recipes
+            </button>
+            <button type="button" className="recipe-secondary-btn" onClick={() => applyPreset(["Greek yogurt", "Oats", "Berries"])}>
+              Try Yogurt + Oats + Berries
+            </button>
+          </div>
+        </article>
+      ) : (
+        <div className="recipe-grid">
+          {report.results.map(({ recipe: m, score, confidence, explanation }) => (
+            <article className="recipe-card" key={m.name}>
+              <img src={m.image} alt={m.name} loading="lazy" decoding="async" />
+              <div className="recipe-body">
+                {isFiltering && (
+                  <div className="match-meta-row">
+                    <span className={`match-badge ${confidence}`}>
+                      {confidence === "strong" ? "Strong match" : "Partial match"}
+                    </span>
+                    <small>Score {score.toFixed(2)}</small>
+                  </div>
+                )}
+                <div className="recipe-title">
+                  <h3>{m.name}</h3>
+                  <span>{m.cal} cal</span>
+                </div>
+                <div className="chips">
+                  <b>{m.p}P</b>
+                  <b>{m.c}C</b>
+                  <b>{m.f}F</b>
+                  <b>{m.fiber} fiber</b>
+                </div>
+                {isFiltering && <p className="match-explanation">{explanation}</p>}
+                <p>
+                  <strong>Serving</strong> {m.serving}
+                </p>
+                <div className="recipe-actions">
+                  <button type="button" className="recipe-primary-btn" onClick={() => logRecipe(m)}>
+                    + Log meal
+                  </button>
+                  <button type="button" className="recipe-secondary-btn" onClick={() => addIngredients(m)}>
+                    + To grocery
+                  </button>
+                </div>
+                {statusMap[m.id] && (
+                  <p className="recipe-feedback" role="status" aria-live="polite">
+                    {statusMap[m.id]}{" "}
+                    <a href={statusMap[m.id].includes("Grocery") ? "#grocery" : "#log"}>
+                      {statusMap[m.id].includes("Grocery") ? "View list ↓" : "View log ↑"}
+                    </a>
+                  </p>
+                )}
+                <details>
+                  <summary>Prep and storage</summary>
+                  <p>
+                    <strong>Method</strong> {m.method}
+                  </p>
+                  <p>
+                    <strong>Store</strong> {m.store}
+                  </p>
+                </details>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
