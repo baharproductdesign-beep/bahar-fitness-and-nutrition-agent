@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2c53" />
+  <title>Offline Reference — Bahar Fitness &amp; Nutrition</title>
+  <style>
+    :root {
+      --navy: #0b2c53;
+      --ink: #15202b;
+      --green: #16814b;
+      --mint: #eaf6ef;
+      --cream: #faf8f3;
+      --line: #d9e1e7;
+      --muted: #526270;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 24px auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 28px 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #173b60;
+      color: #64cc8c;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+    header p {
+      margin: 0;
+      color: #d4e0ea;
+      font-size: 15px;
+    }
+    main { padding: 24px; display: grid; gap: 18px; }
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--cream);
+    }
+    .card.mint { background: var(--mint); border-color: #bfe0cc; }
+    h2 { margin: 0 0 10px; font-size: 18px; color: var(--navy); }
+    ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    li + li { margin-top: 6px; }
+    .targets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .targets div {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .targets strong { display: block; color: var(--navy); font-size: 18px; }
+    .targets span { color: var(--green); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    button, a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button { border: 0; background: var(--green); color: #fff; }
+    a { border: 1px solid var(--line); background: #fff; color: var(--navy); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">Offline Mode</span>
+      <h1>You are offline, but your guidance is right here.</h1>
+      <p>Your food, exercise, and readiness logs stay saved locally in this browser. Reconnect to sync any newly updated content.</p>
+    </header>
+    <main>
+      <section class="card mint">
+        <h2>Readiness safety check (before every workout)</h2>
+        <ul>
+          <li><strong>0–2 pain:</strong> Continue as planned if stable, leaving 2–4 reps in reserve.</li>
+          <li><strong>3–4 pain:</strong> Reduce load, range, or swap to a gentler variation.</li>
+          <li><strong>5+, sharp, radiating, or worsening:</strong> Stop the movement right away.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>Daily starting range</h2>
+        <div class="targets">
+          <div><strong>1,600–1,700</strong><span>Calories</span></div>
+          <div><strong>130–140 g</strong><span>Protein</span></div>
+          <div><strong>30–40 g</strong><span>Fiber</span></div>
+          <div><strong>2.5–3 L</strong><span>Water</span></div>
+        </div>
+      </section>
+      <div class="actions">
+        <button type="button" onclick="window.location.reload()">Try reconnecting</button>
+        <a href="/">Open cached app</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

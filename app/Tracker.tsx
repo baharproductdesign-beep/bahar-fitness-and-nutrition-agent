@@ -1,34 +1,66 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { mealList, type MealCategory } from "./data";
+import {
+  getLocalDate,
+  STORAGE_KEYS,
+  useIsClient,
+  useLocalDate,
+  useStoredState,
+  type ExerciseEntry,
+  type FoodEntry,
+  type FoodQuickLogDetail,
+  type ReadinessEntry,
+} from "./events";
 
-type FoodEntry = { id: string; date: string; meal: string; food: string; calories: number; protein: number };
-type ExerciseEntry = { id: string; date: string; exercise: string; sets: number; reps: number; weight: number; rpe: number; notes: string };
-type ReadinessEntry = { id: string; date: string; sleep: number; stress: number; energy: number; soreness: number; pain: number; hydration: string; notes: string };
+export type { ExerciseEntry, FoodEntry, ReadinessEntry };
 
-const today = () => {
-  const date = new Date();
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-};
+const EMPTY_FOODS: FoodEntry[] = [];
+const EMPTY_EXERCISES: ExerciseEntry[] = [];
+const EMPTY_READINESS: ReadinessEntry[] = [];
+
+type DeletedItem =
+  | { kind: "food"; entry: FoodEntry; label: string }
+  | { kind: "exercise"; entry: ExerciseEntry; label: string }
+  | { kind: "readiness"; entry: ReadinessEntry; label: string };
 
 export function ExerciseLogLink({ name, work }: { name: string; work: string }) {
-  return <a className="exercise-log-button" href="#exercise-logger" onClick={(event) => {
-    event.preventDefault();
-    window.dispatchEvent(new CustomEvent("bahar-exercise-select", { detail: { name, work } }));
-  }}>+ Log this exercise</a>;
+  return (
+    <a
+      className="exercise-log-button"
+      href="#exercise-logger"
+      onClick={(event) => {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent("bahar-exercise-select", { detail: { name, work } }));
+      }}
+    >
+      + Log this exercise
+    </a>
+  );
 }
 
 export default function Tracker() {
-  const [foods, setFoods] = useState<FoodEntry[]>([]);
-  const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
-  const [readiness, setReadiness] = useState<ReadinessEntry[]>([]);
-  const [ready, setReady] = useState(false);
-  const [localDate, setLocalDate] = useState("");
+  const ready = useIsClient();
+  const localDate = useLocalDate();
+  const [foods, setFoods] = useStoredState<FoodEntry[]>(STORAGE_KEYS.food, EMPTY_FOODS);
+  const [exercises, setExercises] = useStoredState<ExerciseEntry[]>(STORAGE_KEYS.exercise, EMPTY_EXERCISES);
+  const [readiness, setReadiness] = useStoredState<ReadinessEntry[]>(STORAGE_KEYS.readiness, EMPTY_READINESS);
   const [exerciseName, setExerciseName] = useState("");
-  const [message, setMessage] = useState("");
+  const [foodStatus, setFoodStatus] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [exerciseStatus, setExerciseStatus] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [readinessStatus, setReadinessStatus] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [deletedItem, setDeletedItem] = useState<DeletedItem | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [filterTodayOnly, setFilterTodayOnly] = useState(false);
+
   const exerciseForm = useRef<HTMLFormElement>(null);
-  const previous = exercises.filter(x => x.exercise.trim().toLowerCase() === exerciseName.trim().toLowerCase()).sort((a,b) => b.date.localeCompare(a.date))[0];
+  const foodForm = useRef<HTMLFormElement>(null);
+  const readinessForm = useRef<HTMLFormElement>(null);
+
+  const previous = exercises
+    .filter((x) => x.exercise.trim().toLowerCase() === exerciseName.trim().toLowerCase())
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
 
   useEffect(() => {
     const select = (event: Event) => {
@@ -37,9 +69,9 @@ export default function Tracker() {
       if (!form) return;
       const field = (key: string) => form.elements.namedItem(key) as HTMLInputElement;
       form.reset();
-      field("date").value = today();
+      field("date").value = getLocalDate();
       setExerciseName(name);
-      setMessage("");
+      setExerciseStatus(null);
       const planned = work.match(/^(\d+)\s*[×x]\s*(\d+)(?:[–-](\d+))?\s*(?:\/side)?$/i);
       if (planned) {
         field("sets").value = planned[1];
@@ -54,118 +86,624 @@ export default function Tracker() {
   }, []);
 
   useEffect(() => {
-    setLocalDate(today());
-    const timer = window.setInterval(() => setLocalDate(today()), 30_000);
-    return () => window.clearInterval(timer);
-  }, []);
+    const onQuickFood = (event: Event) => {
+      const detail = (event as CustomEvent<FoodQuickLogDetail>).detail;
+      const dateStr = getLocalDate();
+      const nextEntry: FoodEntry = {
+        id: crypto.randomUUID(),
+        date: dateStr,
+        meal: detail.meal,
+        food: detail.food,
+        calories: detail.calories,
+        protein: detail.protein,
+      };
+      setFoods((current) => [nextEntry, ...current]);
+      setDeletedItem(null);
+      setFoodStatus({
+        tone: "ok",
+        text: `Added ${detail.food} (${detail.calories} cal, ${detail.protein}g protein)${detail.source ? ` from ${detail.source}` : ""}.`,
+      });
+    };
+    window.addEventListener("bahar-food-quick-log", onQuickFood);
+    return () => window.removeEventListener("bahar-food-quick-log", onQuickFood);
+  }, [setFoods]);
 
-  useEffect(() => {
-    setFoods(JSON.parse(localStorage.getItem("bahar-food-log") || "[]"));
-    setExercises(JSON.parse(localStorage.getItem("bahar-exercise-log") || "[]"));
-    setReadiness(JSON.parse(localStorage.getItem("bahar-readiness-log") || "[]"));
-    setReady(true);
-  }, []);
-  useEffect(() => { if (ready) localStorage.setItem("bahar-food-log", JSON.stringify(foods)); }, [foods, ready]);
-  useEffect(() => { if (ready) localStorage.setItem("bahar-exercise-log", JSON.stringify(exercises)); }, [exercises, ready]);
-  useEffect(() => { if (ready) localStorage.setItem("bahar-readiness-log", JSON.stringify(readiness)); }, [readiness, ready]);
+  const totals = useMemo(
+    () =>
+      foods
+        .filter((x) => x.date === localDate)
+        .reduce(
+          (a, x) => ({
+            calories: a.calories + x.calories,
+            protein: a.protein + x.protein,
+          }),
+          { calories: 0, protein: 0 },
+        ),
+    [foods, localDate],
+  );
 
-  const totals = useMemo(() => foods.filter(x => x.date === localDate).reduce((a, x) => ({
-    calories: a.calories + x.calories, protein: a.protein + x.protein,
-  }), { calories: 0, protein: 0 }), [foods, localDate]);
+  const quickRepeatMeals = useMemo(() => {
+    const seen = new Set<string>();
+    const items: Array<{ meal: MealCategory; food: string; calories: number; protein: number; tag: string }> = [];
+
+    for (const entry of foods) {
+      const key = entry.food.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      items.push({
+        meal: (entry.meal as MealCategory) || "Breakfast",
+        food: entry.food,
+        calories: entry.calories,
+        protein: entry.protein,
+        tag: "Recent",
+      });
+      if (items.length >= 3) break;
+    }
+
+    for (const recipe of mealList) {
+      const key = recipe.name.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({
+        meal: recipe.defaultMeal,
+        food: recipe.name,
+        calories: recipe.cal,
+        protein: recipe.p,
+        tag: "Staple",
+      });
+      if (items.length >= 5) break;
+    }
+    return items;
+  }, [foods]);
 
   function addFood(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setFoods(current => [{ id: crypto.randomUUID(), date: String(data.get("date")), meal: String(data.get("meal")), food: String(data.get("food")), calories: Number(data.get("calories")), protein: Number(data.get("protein")) }, ...current]);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const dateVal = String(data.get("date") || "").trim() || getLocalDate();
+    const mealVal = String(data.get("meal") || "Breakfast");
+    const foodVal = String(data.get("food") || "").trim();
+    const calRaw = String(data.get("calories") || "").trim();
+    const proteinRaw = String(data.get("protein") || "").trim();
+    const calories = Number(calRaw);
+    const protein = Number(proteinRaw);
+
+    if (
+      !foodVal ||
+      calRaw === "" ||
+      Number.isNaN(calories) ||
+      calories < 0 ||
+      proteinRaw === "" ||
+      Number.isNaN(protein) ||
+      protein < 0
+    ) {
+      setFoodStatus({
+        tone: "err",
+        text: "Enter a food or meal name plus calories and protein (0 or more) before saving.",
+      });
+      return;
+    }
+
+    setFoods((current) => [
+      { id: crypto.randomUUID(), date: dateVal, meal: mealVal, food: foodVal, calories, protein },
+      ...current,
+    ]);
+    form.reset();
+    const dateInput = form.elements.namedItem("date") as HTMLInputElement | null;
+    if (dateInput) dateInput.value = getLocalDate();
+    setDeletedItem(null);
+    setFoodStatus({ tone: "ok", text: `Saved ${foodVal} (${calories} cal, ${protein}g protein).` });
+  }
+
+  function quickAddFood(item: { meal: MealCategory; food: string; calories: number; protein: number }) {
+    const dateVal = getLocalDate();
+    setFoods((current) => [
+      { id: crypto.randomUUID(), date: dateVal, meal: item.meal, food: item.food, calories: item.calories, protein: item.protein },
+      ...current,
+    ]);
+    setDeletedItem(null);
+    setFoodStatus({ tone: "ok", text: `Quick-logged ${item.food} (${item.calories} cal, ${item.protein}g protein).` });
   }
 
   function addExercise(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("exercise")).trim();
-    if (!name) { setMessage("Enter an exercise name."); return; }
-    setExercises(current => [{ id: crypto.randomUUID(), date: String(data.get("date")), exercise: name, sets: Number(data.get("sets")), reps: Number(data.get("reps")), weight: Number(data.get("weight")), rpe: Number(data.get("rpe")), notes: String(data.get("notes")) }, ...current]);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const dateVal = String(data.get("date") || "").trim() || getLocalDate();
+    const name = String(data.get("exercise") || "").trim();
+    const setsRaw = String(data.get("sets") || "").trim();
+    const repsRaw = String(data.get("reps") || "").trim();
+    const weightRaw = String(data.get("weight") || "").trim();
+    const rpeRaw = String(data.get("rpe") || "").trim();
+    const sets = Number(setsRaw);
+    const reps = Number(repsRaw);
+    const weight = Number(weightRaw);
+    const rpe = Number(rpeRaw);
+
+    if (
+      !name ||
+      setsRaw === "" ||
+      Number.isNaN(sets) ||
+      sets < 1 ||
+      repsRaw === "" ||
+      Number.isNaN(reps) ||
+      reps < 1 ||
+      weightRaw === "" ||
+      Number.isNaN(weight) ||
+      weight < 0 ||
+      rpeRaw === "" ||
+      Number.isNaN(rpe) ||
+      rpe < 1 ||
+      rpe > 10
+    ) {
+      setExerciseStatus({
+        tone: "err",
+        text: "Enter an exercise name, sets (1+), reps (1+), weight (0+), and RPE (1–10).",
+      });
+      return;
+    }
+
+    setExercises((current) => [
+      {
+        id: crypto.randomUUID(),
+        date: dateVal,
+        exercise: name,
+        sets,
+        reps,
+        weight,
+        rpe,
+        notes: String(data.get("notes") || "").trim(),
+      },
+      ...current,
+    ]);
+    form.reset();
+    const dateInput = form.elements.namedItem("date") as HTMLInputElement | null;
+    if (dateInput) dateInput.value = getLocalDate();
     setExerciseName("");
-    setMessage(`Added ${name} to your exercise history.`);
+    setDeletedItem(null);
+    setExerciseStatus({ tone: "ok", text: `Added ${name} (${sets} × ${reps} · ${weight} lb) to your exercise history.` });
   }
 
   function addReadiness(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setReadiness(current => [{ id: crypto.randomUUID(), date: String(data.get("date")), sleep: Number(data.get("sleep")), stress: Number(data.get("stress")), energy: Number(data.get("energy")), soreness: Number(data.get("soreness")), pain: Number(data.get("pain")), hydration: String(data.get("hydration")), notes: String(data.get("notes")) }, ...current]);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const dateVal = String(data.get("date") || "").trim() || getLocalDate();
+    const sleepRaw = String(data.get("sleep") || "").trim();
+    const stressRaw = String(data.get("stress") || "").trim();
+    const energyRaw = String(data.get("energy") || "").trim();
+    const sorenessRaw = String(data.get("soreness") || "").trim();
+    const painRaw = String(data.get("pain") || "").trim();
+
+    const sleep = Number(sleepRaw);
+    const stress = Number(stressRaw);
+    const energy = Number(energyRaw);
+    const soreness = Number(sorenessRaw);
+    const pain = Number(painRaw);
+
+    if (
+      sleepRaw === "" ||
+      Number.isNaN(sleep) ||
+      sleep < 0 ||
+      sleep > 24 ||
+      stressRaw === "" ||
+      Number.isNaN(stress) ||
+      stress < 0 ||
+      stress > 10 ||
+      energyRaw === "" ||
+      Number.isNaN(energy) ||
+      energy < 0 ||
+      energy > 10 ||
+      sorenessRaw === "" ||
+      Number.isNaN(soreness) ||
+      soreness < 0 ||
+      soreness > 10 ||
+      painRaw === "" ||
+      Number.isNaN(pain) ||
+      pain < 0 ||
+      pain > 10
+    ) {
+      setReadinessStatus({
+        tone: "err",
+        text: "Complete sleep (0–24h) and 0–10 ratings for stress, energy, soreness, and highest pain.",
+      });
+      return;
+    }
+
+    const guidance =
+      pain >= 5
+        ? "Pain 5+ recorded — stop exercise and rest."
+        : pain >= 3
+          ? "Pain 3–4 recorded — reduce load, range, or substitute."
+          : "Pain 0–2 — cleared to continue as planned.";
+
+    setReadiness((current) => [
+      {
+        id: crypto.randomUUID(),
+        date: dateVal,
+        sleep,
+        stress,
+        energy,
+        soreness,
+        pain,
+        hydration: String(data.get("hydration") || "Good"),
+        notes: String(data.get("notes") || "").trim(),
+      },
+      ...current,
+    ]);
+    form.reset();
+    const dateInput = form.elements.namedItem("date") as HTMLInputElement | null;
+    if (dateInput) dateInput.value = getLocalDate();
+    setDeletedItem(null);
+    setReadinessStatus({ tone: "ok", text: `Saved ${dateVal} readiness. ${guidance}` });
   }
+
+  function undoDelete() {
+    if (!deletedItem) return;
+    if (deletedItem.kind === "food") {
+      setFoods((current) => [deletedItem.entry, ...current]);
+      setFoodStatus({ tone: "ok", text: `Restored ${deletedItem.label}.` });
+    } else if (deletedItem.kind === "exercise") {
+      setExercises((current) => [deletedItem.entry, ...current]);
+      setExerciseStatus({ tone: "ok", text: `Restored ${deletedItem.label}.` });
+    } else {
+      setReadiness((current) => [deletedItem.entry, ...current]);
+      setReadinessStatus({ tone: "ok", text: `Restored ${deletedItem.label}.` });
+    }
+    setDeletedItem(null);
+  }
+
+  const visibleFoods = filterTodayOnly ? foods.filter((x) => x.date === localDate) : foods;
+  const visibleExercises = filterTodayOnly ? exercises.filter((x) => x.date === localDate) : exercises;
 
   return (
     <section className="tracker section" id="log">
       <div className="section-heading">
-        <div><p className="eyebrow">DAILY TRACKER</p><h2>Log food and training</h2></div>
-        <p>Your entries save privately in this browser on this device.</p>
+        <div>
+          <p className="eyebrow">DAILY TRACKER</p>
+          <h2>Log food and training</h2>
+        </div>
+        <div className="tracker-head-controls">
+          <p>Your entries save privately in this browser on this device.</p>
+          <div className="filter-pills" role="group" aria-label="Filter logged entries">
+            <button type="button" aria-pressed={!filterTodayOnly} onClick={() => setFilterTodayOnly(false)}>
+              All entries
+            </button>
+            <button type="button" aria-pressed={filterTodayOnly} onClick={() => setFilterTodayOnly(true)}>
+              Today only
+            </button>
+          </div>
+        </div>
       </div>
+
+      {deletedItem && (
+        <div className="undo-banner" role="status" aria-live="polite">
+          <span>
+            Removed <strong>{deletedItem.label}</strong>.
+          </span>
+          <button type="button" onClick={undoDelete}>
+            Undo
+          </button>
+        </div>
+      )}
+
       <div className="today-summary">
-        <div><span>Today&apos;s calories</span><strong>{totals.calories.toLocaleString()}</strong><small>of 1,600–1,700</small></div>
-        <div><span>Today&apos;s protein</span><strong>{totals.protein} g</strong><small>of 130–140 g</small></div>
-        <div><span>Exercises logged</span><strong>{exercises.filter(x => x.date === localDate).length}</strong><small>today</small></div>
+        <div>
+          <span>Today&apos;s calories</span>
+          <strong>{totals.calories.toLocaleString()}</strong>
+          <small>of 1,600–1,700</small>
+        </div>
+        <div>
+          <span>Today&apos;s protein</span>
+          <strong>{totals.protein} g</strong>
+          <small>of 130–140 g</small>
+        </div>
+        <div>
+          <span>Exercises logged</span>
+          <strong>{exercises.filter((x) => x.date === localDate).length}</strong>
+          <small>today</small>
+        </div>
       </div>
+
       <div className="logger-grid">
         <article className="logger-card readiness-logger" id="readiness">
-          <div className="logger-title"><span>✓</span><div><p className="eyebrow">BEFORE TRAINING</p><h3>Log readiness</h3></div></div>
-          <form onSubmit={addReadiness} className="log-form readiness-form">
-            <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
-            <label>Sleep (hours)<input name="sleep" type="number" min="0" max="24" step="0.5" placeholder="7" required /></label>
-            <label>Stress (0–10)<input name="stress" type="number" min="0" max="10" placeholder="4" required /></label>
-            <label>Energy (0–10)<input name="energy" type="number" min="0" max="10" placeholder="7" required /></label>
-            <label>Soreness (0–10)<input name="soreness" type="number" min="0" max="10" placeholder="2" required /></label>
-            <label>Highest pain (0–10)<input name="pain" type="number" min="0" max="10" placeholder="0" required /></label>
-            <label>Hydration<select name="hydration"><option>Good</option><option>Okay</option><option>Low</option></select></label>
-            <label className="wide">Pain area, illness, or notes<input name="notes" placeholder="Neck 0/10, wrist 1/10, no red flags" /></label>
-            <button>Save readiness</button>
+          <div className="logger-title">
+            <span>✓</span>
+            <div>
+              <p className="eyebrow">BEFORE TRAINING</p>
+              <h3>Log readiness</h3>
+            </div>
+          </div>
+          <form ref={readinessForm} onSubmit={addReadiness} className="log-form readiness-form" noValidate>
+            <label>
+              Date
+              <input name="date" type="date" defaultValue={localDate} required />
+            </label>
+            <label>
+              Sleep (hours)
+              <input name="sleep" type="number" min="0" max="24" step="0.5" placeholder="7" required />
+            </label>
+            <label>
+              Stress (0–10)
+              <input name="stress" type="number" min="0" max="10" placeholder="4" required />
+            </label>
+            <label>
+              Energy (0–10)
+              <input name="energy" type="number" min="0" max="10" placeholder="7" required />
+            </label>
+            <label>
+              Soreness (0–10)
+              <input name="soreness" type="number" min="0" max="10" placeholder="2" required />
+            </label>
+            <label>
+              Highest pain (0–10)
+              <input name="pain" type="number" min="0" max="10" placeholder="0" required />
+            </label>
+            <div className="field-group hydration-group">
+              <span className="field-label" id="hydration-label">Hydration</span>
+              <div className="pill-radio-group" role="radiogroup" aria-labelledby="hydration-label">
+                {(["Good", "Okay", "Low"] as const).map((level, idx) => (
+                  <label key={level} className="pill-radio">
+                    <input type="radio" name="hydration" value={level} defaultChecked={idx === 0} />
+                    <span>{level}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className="wide">
+              Pain area, illness, or notes
+              <input name="notes" placeholder="Neck 0/10, wrist 1/10, no red flags" />
+            </label>
+            <button type="submit" disabled={!ready}>
+              Save readiness
+            </button>
+            {readinessStatus && (
+              <p
+                className={`wide form-status ${readinessStatus.tone}`}
+                role={readinessStatus.tone === "err" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {readinessStatus.text}
+              </p>
+            )}
           </form>
-          <p className="readiness-rule"><b>0–2:</b> continue if stable · <b>3–4:</b> reduce load, range or exercise · <b>5+ or sharp/radiating/worsening:</b> stop</p>
+          <p className="readiness-rule">
+            <b>0–2:</b> continue if stable · <b>3–4:</b> reduce load, range or exercise ·{" "}
+            <b>5+ or sharp/radiating/worsening:</b> stop
+          </p>
           <div className="entries">
-            {readiness.length === 0 ? <p className="empty">Your readiness checks will appear here.</p> : readiness.slice(0, 6).map(x =>
-              <div className="entry" key={x.id}><div><strong>{x.date} readiness</strong><small>Sleep {x.sleep}h · Stress {x.stress}/10 · Energy {x.energy}/10 · Soreness {x.soreness}/10 · Pain {x.pain}/10 · Hydration {x.hydration}{x.notes ? ` · ${x.notes}` : ""}</small></div><button aria-label={`Delete readiness for ${x.date}`} onClick={() => setReadiness(v => v.filter(i => i.id !== x.id))}>×</button></div>
+            {readiness.length === 0 ? (
+              <p className="empty">Your readiness checks will appear here. Rate sleep and pain before your first set.</p>
+            ) : (
+              readiness.slice(0, 6).map((x) => (
+                <div className="entry" key={x.id}>
+                  <div>
+                    <strong>{x.date} readiness</strong>
+                    <small>
+                      Sleep {x.sleep}h · Stress {x.stress}/10 · Energy {x.energy}/10 · Soreness {x.soreness}/10 · Pain{" "}
+                      {x.pain}/10 · Hydration {x.hydration}
+                      {x.notes ? ` · ${x.notes}` : ""}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete readiness for ${x.date}`}
+                    onClick={() => {
+                      setReadiness((v) => v.filter((i) => i.id !== x.id));
+                      setDeletedItem({ kind: "readiness", entry: x, label: `${x.date} readiness` });
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))
             )}
           </div>
         </article>
-        <article className="logger-card">
-          <div className="logger-title"><span>01</span><div><p className="eyebrow">NUTRITION</p><h3>Add food</h3></div></div>
-          <form onSubmit={addFood} className="log-form">
-            <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
-            <label>Meal<select name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Dessert</option></select></label>
-            <label className="wide">Food or meal<input name="food" placeholder="Chicken quinoa bowl" required /></label>
-            <label>Calories<input name="calories" type="number" min="0" placeholder="430" required /></label>
-            <label>Protein (g)<input name="protein" type="number" min="0" placeholder="36" required /></label>
-            <button>Add food</button>
+
+        <article className="logger-card" id="food-logger">
+          <div className="logger-title">
+            <span>01</span>
+            <div>
+              <p className="eyebrow">NUTRITION</p>
+              <h3>Add food</h3>
+            </div>
+          </div>
+
+          <div className="quick-repeat-block" aria-label="One-tap repeat meals">
+            <span className="quick-repeat-label">1-TAP REPEAT OR STAPLE MEALS</span>
+            <div className="quick-repeat-chips">
+              {quickRepeatMeals.map((item) => (
+                <button
+                  key={`${item.tag}-${item.food}`}
+                  type="button"
+                  onClick={() => quickAddFood(item)}
+                  title={`Log ${item.food} (${item.calories} cal, ${item.protein}g protein)`}
+                >
+                  <span>+ {item.food}</span>
+                  <small>
+                    {item.calories} cal · {item.protein}g P
+                  </small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form ref={foodForm} onSubmit={addFood} className="log-form" noValidate>
+            <label>
+              Date
+              <input name="date" type="date" defaultValue={localDate} required />
+            </label>
+            <div className="field-group wide">
+              <span className="field-label" id="meal-label">Meal</span>
+              <div className="pill-radio-group" role="radiogroup" aria-labelledby="meal-label">
+                {(["Breakfast", "Lunch", "Dinner", "Snack", "Dessert"] as const).map((mealOption, idx) => (
+                  <label key={mealOption} className="pill-radio">
+                    <input type="radio" name="meal" value={mealOption} defaultChecked={idx === 0} />
+                    <span>{mealOption}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className="wide">
+              Food or meal
+              <input name="food" placeholder="Chicken quinoa bowl" required />
+            </label>
+            <label>
+              Calories
+              <input name="calories" type="number" min="0" inputMode="numeric" placeholder="430" required />
+            </label>
+            <label>
+              Protein (g)
+              <input name="protein" type="number" min="0" inputMode="numeric" placeholder="36" required />
+            </label>
+            <button type="submit" disabled={!ready}>
+              Add food
+            </button>
+            {foodStatus && (
+              <p
+                className={`wide form-status ${foodStatus.tone}`}
+                role={foodStatus.tone === "err" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {foodStatus.text}
+              </p>
+            )}
           </form>
+
           <div className="entries">
-            {foods.length === 0 ? <p className="empty">Your food entries will appear here.</p> : foods.slice(0, 8).map(x =>
-              <div className="entry" key={x.id}><div><strong>{x.food}</strong><small>{x.date} · {x.meal} · {x.calories} cal · {x.protein}g protein</small></div><button aria-label={`Delete ${x.food}`} onClick={() => setFoods(v => v.filter(i => i.id !== x.id))}>×</button></div>
+            {visibleFoods.length === 0 ? (
+              <p className="empty">
+                {filterTodayOnly
+                  ? "No food entries logged for today yet. Tap a staple meal above or enter a meal."
+                  : "Your food entries will appear here."}
+              </p>
+            ) : (
+              visibleFoods.slice(0, 8).map((x) => (
+                <div className="entry" key={x.id}>
+                  <div>
+                    <strong>{x.food}</strong>
+                    <small>
+                      {x.date} · {x.meal} · {x.calories} cal · {x.protein}g protein
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${x.food}`}
+                    onClick={() => {
+                      setFoods((v) => v.filter((i) => i.id !== x.id));
+                      setDeletedItem({ kind: "food", entry: x, label: x.food });
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))
             )}
           </div>
         </article>
+
         <article className="logger-card" id="exercise-logger">
-          <div className="logger-title"><span>02</span><div><p className="eyebrow">TRAINING</p><h3>Add exercise</h3></div></div>
-          <form ref={exerciseForm} onSubmit={addExercise} className="log-form">
-            <label>Date<input name="date" type="date" defaultValue={localDate} required /></label>
-            <label className="wide">Exercise<input name="exercise" value={exerciseName} onChange={e => { setExerciseName(e.target.value); setMessage(""); }} placeholder="Matrix chest press" required /></label>
-            {previous && <p className="wide readiness-rule">Last recorded ({previous.date}): {previous.sets} × {previous.reps} · {previous.weight} lb · RPE {previous.rpe}. Use as a reference, not an automatic increase.</p>}
-            <label>Sets<input name="sets" type="number" min="1" placeholder="3" required /></label>
-            <label>Reps<input name="reps" type="number" min="1" placeholder="10" required /></label>
-            <label>Weight (lb)<input name="weight" type="number" min="0" step="0.5" placeholder="20" required /></label>
-            <label>RPE<input name="rpe" type="number" min="1" max="10" step="0.5" placeholder="7" required /></label>
-            <label className="wide">Notes<input name="notes" placeholder="Smooth reps, no pain" /></label>
-            <button disabled={!ready}>Add exercise</button>
-            <p className="wide" role="status" aria-live="polite">{message}</p>
+          <div className="logger-title">
+            <span>02</span>
+            <div>
+              <p className="eyebrow">TRAINING</p>
+              <h3>Add exercise</h3>
+            </div>
+          </div>
+          <form ref={exerciseForm} onSubmit={addExercise} className="log-form" noValidate>
+            <label>
+              Date
+              <input name="date" type="date" defaultValue={localDate} required />
+            </label>
+            <label className="wide">
+              Exercise
+              <input
+                name="exercise"
+                value={exerciseName}
+                onChange={(e) => {
+                  setExerciseName(e.target.value);
+                  setExerciseStatus(null);
+                }}
+                placeholder="Matrix chest press"
+                required
+              />
+            </label>
+            {previous && (
+              <p className="wide readiness-rule">
+                Last recorded ({previous.date}): {previous.sets} × {previous.reps} · {previous.weight} lb · RPE{" "}
+                {previous.rpe}. Use as a reference, not an automatic increase.
+              </p>
+            )}
+            <label>
+              Sets
+              <input name="sets" type="number" min="1" inputMode="numeric" placeholder="3" required />
+            </label>
+            <label>
+              Reps
+              <input name="reps" type="number" min="1" inputMode="numeric" placeholder="10" required />
+            </label>
+            <label>
+              Weight (lb)
+              <input name="weight" type="number" min="0" step="0.5" inputMode="decimal" placeholder="20" required />
+            </label>
+            <label>
+              RPE
+              <input name="rpe" type="number" min="1" max="10" step="0.5" inputMode="decimal" placeholder="7" required />
+            </label>
+            <label className="wide">
+              Notes
+              <input name="notes" placeholder="Smooth reps, no pain" />
+            </label>
+            <button type="submit" disabled={!ready}>
+              Add exercise
+            </button>
+            {exerciseStatus && (
+              <p
+                className={`wide form-status ${exerciseStatus.tone}`}
+                role={exerciseStatus.tone === "err" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {exerciseStatus.text}
+              </p>
+            )}
           </form>
           <div className="entries">
-            {exercises.length === 0 ? <p className="empty">Your exercise entries will appear here.</p> : exercises.slice(0, showHistory ? undefined : 8).map(x =>
-              <div className="entry exercise-entry" key={x.id}><div><strong>{x.exercise}</strong><small>{x.date} · {x.sets} × {x.reps} · {x.weight} lb · RPE {x.rpe}{x.notes ? ` · ${x.notes}` : ""}</small></div><button aria-label={`Delete ${x.exercise}`} onClick={() => setExercises(v => v.filter(i => i.id !== x.id))}>×</button></div>
+            {visibleExercises.length === 0 ? (
+              <p className="empty">
+                {filterTodayOnly
+                  ? "No exercises logged for today yet. Tap “+ Log this exercise” on any workout card."
+                  : "Your exercise entries will appear here."}
+              </p>
+            ) : (
+              visibleExercises.slice(0, showHistory ? undefined : 8).map((x) => (
+                <div className="entry exercise-entry" key={x.id}>
+                  <div>
+                    <strong>{x.exercise}</strong>
+                    <small>
+                      {x.date} · {x.sets} × {x.reps} · {x.weight} lb · RPE {x.rpe}
+                      {x.notes ? ` · ${x.notes}` : ""}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${x.exercise}`}
+                    onClick={() => {
+                      setExercises((v) => v.filter((i) => i.id !== x.id));
+                      setDeletedItem({ kind: "exercise", entry: x, label: x.exercise });
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))
             )}
           </div>
-          {exercises.length > 8 && <button type="button" onClick={() => setShowHistory(v => !v)}>{showHistory ? "Show recent entries" : "Show all exercise history"}</button>}
+          {visibleExercises.length > 8 && (
+            <button type="button" className="history-toggle" onClick={() => setShowHistory((v) => !v)}>
+              {showHistory ? "Show recent entries" : `Show all exercise history (${visibleExercises.length})`}
+            </button>
+          )}
         </article>
       </div>
     </section>

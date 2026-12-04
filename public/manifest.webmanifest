@@ -1,0 +1,30 @@
+{
+  "name": "Bahar Fitness & Nutrition Agent",
+  "short_name": "Bahar Fitness",
+  "description": "Personal workout plan, readiness rules, meal planning, recipes, grocery list, and private local daily log.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b2c53",
+  "theme_color": "#0b2c53",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
